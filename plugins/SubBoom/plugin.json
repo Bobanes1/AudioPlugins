@@ -1,0 +1,35 @@
+{
+  "id": "SubBoom",
+  "name": "Sub Boom",
+  "code": "Subb",
+  "type": "instrument",
+  "category": "Bass",
+  "vst3Categories": ["Instrument", "Synth"],
+  "version": "1.0.0",
+  "color": "#e0457b",
+  "description": "Monophoner 808-Bass: tiefer Sinus mit Pitch-Hüllkurve für den Kick-artigen Einsatz, Glide zwischen gebundenen Noten (Slides), Drive für Biss auf kleinen Lautsprechern, Tonblende und Click-Transiente. Perfekt für Trap, Hip-Hop und Drill.",
+  "tags": ["808", "Bass", "Sub", "Trap", "Glide", "Mono"],
+  "layout": [
+    ["tune", "glide", "pitchamt", "pitchtime", "click"],
+    ["decay", "release", "drive", "tone", "volume"]
+  ],
+  "parameters": [
+    {"id": "tune", "name": "Tune", "type": "float", "min": -24, "max": 24, "default": 0, "unit": "st", "step": 1, "description": "Grundstimmung in Halbtönen"},
+    {"id": "glide", "name": "Glide", "type": "float", "min": 0, "max": 1000, "default": 80, "unit": "ms", "centre": 120, "description": "Gleitzeit zwischen überlappend gespielten Noten (Slide)"},
+    {"id": "pitchamt", "name": "Pitch Amt", "type": "float", "min": 0, "max": 36, "default": 12, "unit": "st", "step": 0.1, "description": "Wie hoch der Ton beim Anschlag startet – gibt den Kick-Punch"},
+    {"id": "pitchtime", "name": "Pitch Time", "type": "float", "min": 1, "max": 500, "default": 35, "unit": "ms", "centre": 50, "description": "Wie schnell die Tonhöhe auf den Grundton fällt"},
+    {"id": "click", "name": "Click", "type": "float", "min": 0, "max": 100, "default": 15, "unit": "%", "description": "Kurze Anschlag-Transiente für Durchsetzungskraft"},
+    {"id": "decay", "name": "Decay", "type": "float", "min": 50, "max": 8000, "default": 2500, "unit": "ms", "centre": 1000, "description": "Ausklingzeit, auch während die Taste gehalten wird"},
+    {"id": "release", "name": "Release", "type": "float", "min": 5, "max": 2000, "default": 120, "unit": "ms", "centre": 150, "description": "Ausklingzeit nach dem Loslassen"},
+    {"id": "drive", "name": "Drive", "type": "float", "min": 0, "max": 100, "default": 25, "unit": "%", "description": "Sättigung – Obertöne, damit der Bass auch auf Handy-Lautsprechern hörbar ist"},
+    {"id": "tone", "name": "Tone", "type": "float", "min": 100, "max": 12000, "default": 2500, "unit": "Hz", "centre": 1200, "description": "Tiefpass nach der Sättigung"},
+    {"id": "volume", "name": "Volume", "type": "float", "min": -36, "max": 6, "default": -6, "unit": "dB", "description": "Lautstärke"}
+  ],
+  "presets": [
+    {"name": "Classic 808", "values": {"glide": 60, "pitchamt": 12, "pitchtime": 35, "click": 15, "decay": 2500, "drive": 20, "tone": 2500}},
+    {"name": "Long Slide", "values": {"glide": 250, "pitchamt": 7, "pitchtime": 40, "click": 10, "decay": 6000, "release": 300, "drive": 30}},
+    {"name": "Distorted", "values": {"glide": 70, "pitchamt": 14, "pitchtime": 30, "click": 25, "decay": 3000, "drive": 85, "tone": 5000, "volume": -9}},
+    {"name": "Short Punch", "values": {"glide": 20, "pitchamt": 24, "pitchtime": 25, "click": 40, "decay": 450, "release": 60, "drive": 35}},
+    {"name": "Deep Sub", "values": {"glide": 40, "pitchamt": 3, "pitchtime": 20, "click": 0, "decay": 5000, "drive": 0, "tone": 600, "volume": -3}}
+  ]
+}

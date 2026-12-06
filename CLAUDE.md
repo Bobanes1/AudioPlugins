@@ -38,6 +38,13 @@ JUCE 8 wird per CMake FetchContent geholt (Tag in `CMakeLists.txt`).
      (DAWs identifizieren Plugins darüber; Änderung = Projekte finden das Plugin nicht mehr).
 2. **plugin.json** ausfüllen: Beschreibung, `tags`, `vst3Categories`, `tailSeconds` (Hall/Delay),
    optional `layout` (Reihen von Parameter-IDs für die Oberfläche, max. ~6 pro Reihe).
+   - `presets`: **4–6 Werks-Presets** pro Plugin: `[{"name":"Vocal Plate","values":{"mode":2,"decay":2.2}}]`
+     (Choice = Index, Bool = true/false, nicht genannte Parameter = Standardwert). Erscheinen in der
+     Preset-Leiste und als Programme in der DAW; Nutzer können eigene Presets speichern.
+   - `meters`: Pegelanzeigen, Standard `["in","out"]` (Effekte) bzw. `["out"]` (Instrumente);
+     `"gr"` ergänzt eine Gain-Reduction-Anzeige (im DSP `setGainReduction(dB)` aufrufen).
+   - `"sidechain": true` (nur Effekte): optionaler Sidechain-Eingang, im DSP `getSidechain()`
+     (nullptr, wenn in der DAW nicht verbunden – dann auf das eigene Signal zurückfallen).
 3. **Parameter** in `parameters` definieren:
    - `{"id","name","type":"float","min","max","default","unit","centre"|"skew","step","description"}`
    - `{"id","name","type":"choice","choices":[...],"default":<index>}`
@@ -49,23 +56,30 @@ JUCE 8 wird per CMake FetchContent geholt (Tag in `CMakeLists.txt`).
    - `prepare(sampleRate, maxBlock)`, `process(buffer, midi)`, optional `resetState()`.
    - Werte lesen: `get("id")` (echte Einheit), `getChoice("id")`, `getBool("id")`,
      in Synth-Voices `raw("id")->load()` (Zeiger im Konstruktor holen).
-   - `getHostBpm()` für Tempo-Sync. Bei Latenz `setLatencySamples()` in `prepare` setzen.
+   - `getHostBpm()` für Tempo-Sync, `getHostPpq()`/`isHostPlaying()` für taktgenaue Modulation. Bei Latenz `setLatencySamples()` in `prepare` setzen.
    - Echtzeit-Regeln: keine Allokation/Locks/Logs in `process`; Parameter mit
      `juce::SmoothedValue` glätten; Feedback-Pfade begrenzen (z.B. `std::tanh`);
      für Verzerrung `juce::dsp::Oversampling`. Mono und Stereo müssen funktionieren.
+   - Bausteine in `shared/dsp/`: `Svf.h` (TPT-Filter, OnePole), `Oscillators.h` (PolyBLEP, Rauschen),
+     `Dynamics.h` (Envelope-Follower, Kompressor-Kennlinie, dB-Helfer), `FdnReverb.h` (Hall, DelayLine).
    - Instrumente: `juce::Synthesiser` + eigene Voice (siehe `plugins/NovaSynth`), `buffer` ist bereits leer,
      das Bildschirm-Keyboard ist automatisch dabei. Drum-Instrumente: `"pads": [{"note":36,"name":"Kick"}, ...]`
      in plugin.json ersetzt das Keyboard durch Pads; GM-Drum-Belegung verwenden (siehe `GrooveKit`).
    - Gute Vorbilder: `WarmDrive` (Oversampling, Dry/Wet), `EchoSpace` (Delay, Sync), `AuroraVerb` (Hall,
-     `shared/dsp/FdnReverb.h`), `NovaSynth` (Synth), `GrooveKit` (Drums, sample-genaues MIDI).
+     `shared/dsp/FdnReverb.h`), `NovaSynth` (Synth), `GrooveKit` (Drums, sample-genaues MIDI),
+     `PunchComp` (Kompressor, Sidechain, GR-Meter), `Pump` (Song-Position), `TripleSquash` (Multiband),
+     `DustBox` (Lo-Fi, Modulation), `SubBoom` (monophon mit eigenem Notenstapel, Glide),
+     `HyperSaw` (Unison), `StringPluck` (Physical Modeling, exakte Stimmung).
 5. **Lokal bauen & testen** (Linux-Container):
    ```bash
    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DAPB_BUILD_TESTER=ON -DAPB_STANDALONE=ON -DAPB_PLUGINS="<Id>"
    cmake --build build --config Release -j4
    xvfb-run -a build/PluginTester_artefacts/Release/PluginTester build/<Id>_artefacts/Release/VST3/*.vst3
    ```
-   - Der Tester muss `OK` melden (lädt, erzeugt Ton, keine NaN/Inf, Peak < 8, State speichern/laden).
-     Er spielt Noten 60/64 und einen GM-Drum-Groove. Mit `APB_RENDER_DIR=<ordner>` schreibt er WAVs zum Nachmessen.
+   - Der Tester muss `OK` melden (lädt, erzeugt Ton, keine NaN/Inf, Peak < 8, State speichern/laden,
+     **jedes Preset** klingt). Er spielt Noten 60/64 und einen GM-Drum-Groove, Effekte bekommen Sinus+Rauschen
+     und am Sidechain einen Kick-Puls (120 BPM). Mit `APB_RENDER_DIR=<ordner>` schreibt er WAVs zum Nachmessen,
+     `APB_NO_DRUMS=1` lässt den Drum-Groove weg (z.B. für Tonhöhenmessungen).
    - Oberfläche prüfen: `xvfb-run -a -s "-screen 0 1400x1000x24" python3 scripts/screenshots.py --build-dir build`
      und das PNG in `screenshots/<Id>.png` ansehen (Layout, abgeschnittene Texte?).
    - Abhängigkeiten, falls frisch: `apt-get install -y libasound2-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev libfontconfig1-dev xvfb imagemagick`.

@@ -1,0 +1,39 @@
+{
+  "id": "TripleSquash",
+  "name": "Triple Squash",
+  "code": "Trip",
+  "type": "effect",
+  "category": "Dynamics",
+  "vst3Categories": ["Fx", "Dynamics"],
+  "version": "1.0.0",
+  "color": "#ff9f1c",
+  "description": "Aggressiver Drei-Band-Kompressor: Jedes Band wird gleichzeitig von oben zusammengedrückt und von unten hochgezogen. Leise Details kommen nach vorn, Spitzen werden gebändigt – dicht, laut und präsent. Mit einem Regler (Depth) von dezent bis extrem.",
+  "tags": ["Multiband", "Kompressor", "Upward", "EDM", "Mastering"],
+  "meters": ["in", "out", "gr"],
+  "layout": [
+    ["depth", "time", "downward", "upward", "ingain", "output"],
+    ["lowgain", "midgain", "highgain", "xlow", "xhigh", "mix"]
+  ],
+  "parameters": [
+    {"id": "depth", "name": "Depth", "type": "float", "min": 0, "max": 100, "default": 60, "unit": "%", "description": "Gesamtstärke der Bearbeitung"},
+    {"id": "time", "name": "Time", "type": "float", "min": 10, "max": 1000, "default": 100, "unit": "%", "centre": 100, "description": "Skaliert Attack und Release aller Bänder – klein = schnell und körnig, groß = langsam und weich"},
+    {"id": "downward", "name": "Downward", "type": "float", "min": 0, "max": 100, "default": 100, "unit": "%", "description": "Anteil der Abwärts-Kompression (laute Stellen leiser)"},
+    {"id": "upward", "name": "Upward", "type": "float", "min": 0, "max": 100, "default": 100, "unit": "%", "description": "Anteil der Aufwärts-Kompression (leise Stellen lauter)"},
+    {"id": "ingain", "name": "In Gain", "type": "float", "min": -12, "max": 24, "default": 0, "unit": "dB", "step": 0.1, "description": "Eingangsverstärkung – treibt das Signal stärker in die Kompression"},
+    {"id": "output", "name": "Output", "type": "float", "min": -24, "max": 12, "default": 0, "unit": "dB", "step": 0.1, "description": "Ausgangslautstärke"},
+    {"id": "lowgain", "name": "Low", "type": "float", "min": -12, "max": 12, "default": 0, "unit": "dB", "step": 0.1, "description": "Pegel des Bassbands nach der Kompression"},
+    {"id": "midgain", "name": "Mid", "type": "float", "min": -12, "max": 12, "default": 0, "unit": "dB", "step": 0.1, "description": "Pegel des Mittenbands nach der Kompression"},
+    {"id": "highgain", "name": "High", "type": "float", "min": -12, "max": 12, "default": 0, "unit": "dB", "step": 0.1, "description": "Pegel des Höhenbands nach der Kompression"},
+    {"id": "xlow", "name": "X-Over Low", "type": "float", "min": 40, "max": 1000, "default": 120, "unit": "Hz", "centre": 200, "description": "Trennfrequenz zwischen Bass und Mitten"},
+    {"id": "xhigh", "name": "X-Over High", "type": "float", "min": 1000, "max": 16000, "default": 2500, "unit": "Hz", "centre": 4000, "description": "Trennfrequenz zwischen Mitten und Höhen"},
+    {"id": "mix", "name": "Mix", "type": "float", "min": 0, "max": 100, "default": 100, "unit": "%", "description": "Anteil des bearbeiteten Signals"}
+  ],
+  "presets": [
+    {"name": "Classic Squash", "values": {"depth": 100, "time": 100, "downward": 100, "upward": 100, "output": -4}},
+    {"name": "Gentle Lift", "values": {"depth": 35, "time": 150, "downward": 60, "upward": 80}},
+    {"name": "Vocal Air", "values": {"depth": 50, "time": 80, "downward": 80, "upward": 100, "lowgain": -3, "highgain": 3, "xlow": 180, "xhigh": 4000}},
+    {"name": "Drum Crush", "values": {"depth": 90, "time": 40, "downward": 100, "upward": 70, "ingain": 4, "output": -6, "mix": 60}},
+    {"name": "Bass Tight", "values": {"depth": 60, "time": 120, "downward": 100, "upward": 40, "midgain": -2, "highgain": -4, "xlow": 90, "xhigh": 1500}},
+    {"name": "Synth Wall", "values": {"depth": 80, "time": 60, "downward": 100, "upward": 100, "highgain": 2, "output": -3}}
+  ]
+}

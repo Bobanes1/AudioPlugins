@@ -52,7 +52,7 @@ namespace apb
             if (unit == "ms" && value >= 1000.0f)
                 return juce::String (value / 1000.0f, 2) + " s";
 
-            return unit.isEmpty() ? text : text + " " + unit;
+            return unit.isEmpty() ? text : unit.startsWith (":") ? text + unit : text + " " + unit;
         }
 
         juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
@@ -96,7 +96,8 @@ namespace apb
                         else if (p.hasProperty ("skew"))
                             range.skew = (float) p["skew"];
 
-                        const auto span = maxV - minV;
+                        // ganzzahlige Parameter (step >= 1) ohne Nachkommastellen anzeigen
+                        const auto span = step >= 1.0f ? 1000.0f : maxV - minV;
                         auto attributes = juce::AudioParameterFloatAttributes()
                             .withLabel (unit)
                             .withStringFromValueFunction ([span, unit] (float v, int) { return formatValue (v, span, unit); });

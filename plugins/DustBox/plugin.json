@@ -1,0 +1,35 @@
+{
+  "id": "DustBox",
+  "name": "Dust Box",
+  "code": "Dust",
+  "type": "effect",
+  "category": "Lo-Fi",
+  "vst3Categories": ["Fx", "Distortion"],
+  "version": "1.0.0",
+  "color": "#d9a75b",
+  "description": "Lo-Fi-Werkstatt: Bitcrusher und Sample-Rate-Reduktion, leiernde Bandmaschine (Wow & Flutter), Vinyl-Knistern und Rauschen. Dazu Klangfilter von Telefon über Radio bis alte Platte – für Beats, Samples und Vocals mit Charakter.",
+  "tags": ["Lo-Fi", "Bitcrusher", "Vinyl", "Tape", "Hip-Hop"],
+  "layout": [
+    ["bits", "downsample", "wobble", "crackle", "hiss"],
+    ["filter", "tone", "mix", "output"]
+  ],
+  "parameters": [
+    {"id": "bits", "name": "Bits", "type": "float", "min": 2, "max": 16, "default": 12, "unit": "bit", "step": 0.1, "description": "Auflösung – weniger Bits = rauer, körniger Klang"},
+    {"id": "downsample", "name": "Downsample", "type": "float", "min": 1, "max": 32, "default": 1, "unit": "x", "centre": 4, "step": 0.01, "description": "Reduziert die Abtastrate – metallische, digitale Artefakte"},
+    {"id": "wobble", "name": "Wobble", "type": "float", "min": 0, "max": 100, "default": 20, "unit": "%", "description": "Tonhöhenschwankungen wie bei einer alten Kassette (Wow & Flutter)"},
+    {"id": "crackle", "name": "Crackle", "type": "float", "min": 0, "max": 100, "default": 20, "unit": "%", "description": "Knistern und Knacken einer Schallplatte"},
+    {"id": "hiss", "name": "Hiss", "type": "float", "min": 0, "max": 100, "default": 10, "unit": "%", "description": "Bandrauschen"},
+    {"id": "filter", "name": "Filter", "type": "choice", "choices": ["Off", "Telefon", "Radio", "Old Record"], "default": 0, "description": "Klangcharakter eines alten Geräts"},
+    {"id": "tone", "name": "Tone", "type": "float", "min": 1000, "max": 20000, "default": 14000, "unit": "Hz", "centre": 5000, "description": "Tiefpass – dunkler oder heller"},
+    {"id": "mix", "name": "Mix", "type": "float", "min": 0, "max": 100, "default": 100, "unit": "%", "description": "Anteil des bearbeiteten Signals"},
+    {"id": "output", "name": "Output", "type": "float", "min": -24, "max": 12, "default": 0, "unit": "dB", "description": "Ausgangslautstärke"}
+  ],
+  "presets": [
+    {"name": "Dusty Vinyl", "values": {"bits": 14, "wobble": 15, "crackle": 45, "hiss": 12, "filter": 3, "tone": 9000}},
+    {"name": "Cassette Tape", "values": {"bits": 16, "wobble": 55, "crackle": 0, "hiss": 30, "tone": 8000}},
+    {"name": "Telefon", "values": {"bits": 10, "downsample": 2, "wobble": 0, "crackle": 0, "hiss": 5, "filter": 1, "output": 3}},
+    {"name": "AM Radio", "values": {"bits": 12, "wobble": 10, "crackle": 10, "hiss": 25, "filter": 2, "tone": 6000}},
+    {"name": "8-Bit Crush", "values": {"bits": 6, "downsample": 6, "wobble": 0, "crackle": 0, "hiss": 0, "tone": 20000, "output": -4}},
+    {"name": "Lo-Fi Beat", "values": {"bits": 11, "downsample": 1.5, "wobble": 30, "crackle": 25, "hiss": 15, "tone": 7000, "mix": 85}}
+  ]
+}

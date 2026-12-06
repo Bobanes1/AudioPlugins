@@ -23,10 +23,20 @@ Danach in der DAW nach neuen Plugins suchen lassen – Hersteller: **AudioPlugin
 | Plugin | Art | Beschreibung |
 |---|---|---|
 | **Aurora Verb** | Effekt · Reverb | Üppiger algorithmischer Hall (8-faches FDN), Modi Room / Hall / Plate / Nebula, Modulation |
-| **Groove Kit** | Instrument · Drums | Drum-Kit mit 11 Teilen im General-MIDI-Layout, 3 Kits, Pads, Raum & Bus-Sättigung |
-| **Warm Drive** | Effekt · Distortion | Analoge Sättigung (Tube/Tape/Fuzz), 4x Oversampling |
 | **Echo Space** | Effekt · Delay | Stereo-Delay mit Tempo-Sync, Ping-Pong, Tape-Wobble |
+| **Warm Drive** | Effekt · Distortion | Analoge Sättigung (Tube/Tape/Fuzz), 4x Oversampling |
+| **Punch Comp** | Effekt · Dynamics | Kompressor mit Clean/Opto/Vintage, Soft-Knee, Sidechain, Auto-Makeup, GR-Anzeige |
+| **Pump** | Effekt · Modulation | Volume-Shaper für Sidechain-Pumpen im Songtempo oder per Sidechain-Kick |
+| **Triple Squash** | Effekt · Dynamics | Drei-Band-Kompressor mit Aufwärts- und Abwärtskompression |
+| **Dust Box** | Effekt · Lo-Fi | Bitcrusher, Downsampling, Wow & Flutter, Vinyl-Knistern, Telefon/Radio-Filter |
+| **Groove Kit** | Instrument · Drums | Drum-Kit mit 11 Teilen im General-MIDI-Layout, 3 Kits, Pads, Raum & Bus-Sättigung |
 | **Nova Synth** | Instrument · Synth | Polyphoner Zwei-Oszillator-Synth mit Filter & ADSR |
+| **Hyper Saw** | Instrument · Synth | Supersaw mit bis zu 7 Sägezähnen pro Stimme, Stereo-Spread, Sub, Filter |
+| **Sub Boom** | Instrument · Bass | Monophoner 808-Bass mit Glide, Pitch-Hüllkurve, Drive und Click |
+| **String Pluck** | Instrument · Physical Modeling | Gezupfte Saiten (Gitarre, Harfe, Koto) – ganz ohne Samples |
+
+Alle Plugins haben **Werks-Presets** (eigene Presets lassen sich speichern) und **Pegelanzeigen**. Punch Comp und Pump besitzen einen **Sidechain-Eingang** – in der DAW einfach
+eine Spur (z.B. die Kick) auf den Sidechain des Plugins routen.
 
 Ohne App: Die einzelnen Plugin-ZIPs (`<Plugin>-windows.zip`, `-macos.zip`, `-linux.zip`) liegen ebenfalls
 im Release, jeweils mit Installationsanleitung.

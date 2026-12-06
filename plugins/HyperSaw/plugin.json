@@ -1,0 +1,37 @@
+{
+  "id": "HyperSaw",
+  "name": "Hyper Saw",
+  "code": "Hype",
+  "type": "instrument",
+  "category": "Synthesizer",
+  "vst3Categories": ["Instrument", "Synth"],
+  "version": "1.0.0",
+  "color": "#4cc9f0",
+  "description": "Supersaw-Synthesizer: bis zu 7 verstimmte Sägezähne pro Stimme mit Stereo-Breite, Sub-Oszillator, resonanzfähigem Filter mit Hüllkurve und ADSR. Für Trance-Leads, breite Akkorde und EDM-Flächen.",
+  "tags": ["Supersaw", "Lead", "Trance", "EDM", "Pad", "Unison"],
+  "layout": [
+    ["voices", "detune", "spread", "sub", "cutoff", "resonance"],
+    ["envamount", "attack", "decay", "sustain", "release", "volume"]
+  ],
+  "parameters": [
+    {"id": "voices", "name": "Voices", "type": "float", "min": 1, "max": 7, "default": 7, "step": 1, "description": "Anzahl der Sägezähne pro Note (Unison)"},
+    {"id": "detune", "name": "Detune", "type": "float", "min": 0, "max": 100, "default": 35, "unit": "%", "description": "Verstimmung der Sägezähne gegeneinander – mehr = breiter und schwebender"},
+    {"id": "spread", "name": "Spread", "type": "float", "min": 0, "max": 100, "default": 80, "unit": "%", "description": "Verteilung der Sägezähne im Stereobild"},
+    {"id": "sub", "name": "Sub", "type": "float", "min": 0, "max": 100, "default": 0, "unit": "%", "description": "Sinus eine Oktave tiefer für mehr Fundament"},
+    {"id": "cutoff", "name": "Cutoff", "type": "float", "min": 100, "max": 20000, "default": 9000, "unit": "Hz", "centre": 2000, "description": "Grenzfrequenz des Tiefpassfilters"},
+    {"id": "resonance", "name": "Resonance", "type": "float", "min": 0, "max": 100, "default": 15, "unit": "%", "description": "Betonung an der Grenzfrequenz"},
+    {"id": "envamount", "name": "Env Amt", "type": "float", "min": 0, "max": 100, "default": 25, "unit": "%", "description": "Wie stark die Hüllkurve das Filter öffnet"},
+    {"id": "attack", "name": "Attack", "type": "float", "min": 1, "max": 5000, "default": 5, "unit": "ms", "centre": 200, "description": "Einschwingzeit"},
+    {"id": "decay", "name": "Decay", "type": "float", "min": 1, "max": 5000, "default": 500, "unit": "ms", "centre": 400, "description": "Abfallzeit auf den Sustain-Pegel"},
+    {"id": "sustain", "name": "Sustain", "type": "float", "min": 0, "max": 100, "default": 80, "unit": "%", "description": "Pegel während die Taste gehalten wird"},
+    {"id": "release", "name": "Release", "type": "float", "min": 1, "max": 8000, "default": 400, "unit": "ms", "centre": 400, "description": "Ausklingzeit nach dem Loslassen"},
+    {"id": "volume", "name": "Volume", "type": "float", "min": -36, "max": 6, "default": -8, "unit": "dB", "description": "Lautstärke"}
+  ],
+  "presets": [
+    {"name": "Trance Lead", "values": {"voices": 7, "detune": 40, "spread": 85, "cutoff": 7000, "resonance": 20, "envamount": 30, "attack": 3, "decay": 400, "sustain": 85, "release": 350}},
+    {"name": "Wide Pad", "values": {"voices": 7, "detune": 55, "spread": 100, "cutoff": 3000, "resonance": 10, "envamount": 20, "attack": 900, "decay": 2000, "sustain": 80, "release": 2500, "volume": -10}},
+    {"name": "Festival Chords", "values": {"voices": 7, "detune": 30, "spread": 90, "sub": 20, "cutoff": 12000, "envamount": 10, "attack": 2, "decay": 300, "sustain": 90, "release": 250}},
+    {"name": "Pluck Saw", "values": {"voices": 5, "detune": 25, "spread": 70, "cutoff": 800, "resonance": 30, "envamount": 70, "attack": 1, "decay": 250, "sustain": 0, "release": 250}},
+    {"name": "Hoover Bass", "values": {"voices": 4, "detune": 70, "spread": 40, "sub": 60, "cutoff": 2500, "resonance": 25, "envamount": 40, "attack": 5, "decay": 600, "sustain": 70, "release": 200, "volume": -10}}
+  ]
+}

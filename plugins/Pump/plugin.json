@@ -1,0 +1,36 @@
+{
+  "id": "Pump",
+  "name": "Pump",
+  "code": "Pump",
+  "type": "effect",
+  "category": "Modulation",
+  "vst3Categories": ["Fx", "Dynamics"],
+  "version": "1.0.0",
+  "color": "#3ddc97",
+  "description": "Volume-Shaper für den typischen Sidechain-Pump-Effekt – ganz ohne Routing: Die Lautstärkekurve läuft synchron zum Songtempo. Alternativ startet die Kurve bei jedem Schlag am Sidechain-Eingang (z.B. Kick). Vier Kurvenformen, Tiefe, Länge und Phasenversatz.",
+  "tags": ["Sidechain", "Ducking", "Pumpen", "EDM", "Tempo-Sync"],
+  "meters": ["in", "out", "gr"],
+  "sidechain": true,
+  "layout": [
+    ["trigger", "rate", "shape", "depth"],
+    ["length", "phase", "scthresh", "mix"]
+  ],
+  "parameters": [
+    {"id": "trigger", "name": "Trigger", "type": "choice", "choices": ["Tempo", "Sidechain"], "default": 0, "description": "Tempo: Kurve läuft im Songtakt. Sidechain: Kurve startet bei jedem Schlag am Sidechain-Eingang"},
+    {"id": "rate", "name": "Rate", "type": "choice", "choices": ["1/1", "1/2", "1/4", "1/8", "1/16"], "default": 2, "description": "Notenlänge eines Pump-Zyklus"},
+    {"id": "shape", "name": "Shape", "type": "choice", "choices": ["Smooth", "Punchy", "Hard", "Sine"], "default": 0, "description": "Form der Lautstärkekurve"},
+    {"id": "depth", "name": "Depth", "type": "float", "min": 0, "max": 100, "default": 80, "unit": "%", "description": "Wie weit die Lautstärke abgesenkt wird"},
+    {"id": "length", "name": "Length", "type": "float", "min": 10, "max": 100, "default": 70, "unit": "%", "description": "Wie lange die Erholung dauert (Anteil des Zyklus)"},
+    {"id": "phase", "name": "Phase", "type": "float", "min": 0, "max": 100, "default": 0, "unit": "%", "description": "Verschiebt die Kurve gegenüber dem Takt (nur Tempo-Modus)"},
+    {"id": "scthresh", "name": "SC Threshold", "type": "float", "min": -48, "max": 0, "default": -24, "unit": "dB", "step": 0.1, "description": "Ab diesem Sidechain-Pegel wird die Kurve gestartet (Sidechain-Modus; ohne Sidechain zählt das eigene Signal)"},
+    {"id": "mix", "name": "Mix", "type": "float", "min": 0, "max": 100, "default": 100, "unit": "%", "description": "Anteil des bearbeiteten Signals"}
+  ],
+  "presets": [
+    {"name": "Classic Pump", "values": {"trigger": 0, "rate": 2, "shape": 0, "depth": 85, "length": 75}},
+    {"name": "Soft Breath", "values": {"trigger": 0, "rate": 2, "shape": 3, "depth": 45, "length": 100}},
+    {"name": "Hard Gate 1/8", "values": {"trigger": 0, "rate": 3, "shape": 2, "depth": 100, "length": 60}},
+    {"name": "Half-Time Swell", "values": {"trigger": 0, "rate": 1, "shape": 0, "depth": 90, "length": 100}},
+    {"name": "Offbeat Chop", "values": {"trigger": 0, "rate": 3, "shape": 1, "depth": 75, "length": 50, "phase": 50}},
+    {"name": "Kick Duck", "values": {"trigger": 1, "rate": 2, "shape": 1, "depth": 90, "length": 55, "scthresh": -30}}
+  ]
+}

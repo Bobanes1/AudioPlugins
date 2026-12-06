@@ -1,0 +1,39 @@
+{
+  "id": "PunchComp",
+  "name": "Punch Comp",
+  "code": "Punc",
+  "type": "effect",
+  "category": "Dynamics",
+  "vst3Categories": ["Fx", "Dynamics"],
+  "version": "1.0.0",
+  "color": "#ff5c7a",
+  "description": "Vielseitiger Kompressor mit drei Charakteren: Clean (präzise), Opto (weich, programmabhängiges Release) und Vintage (schnell, mit Röhrenfärbung). Soft-Knee, Sidechain-Hochpass, externer Sidechain-Eingang, Auto-Makeup, Parallel-Kompression per Mix und Gain-Reduction-Anzeige.",
+  "tags": ["Kompressor", "Dynamik", "Sidechain", "Mixing", "Drums", "Vocals"],
+  "meters": ["in", "out", "gr"],
+  "sidechain": true,
+  "layout": [
+    ["mode", "threshold", "ratio", "attack", "release", "knee"],
+    ["schp", "extsc", "automakeup", "makeup", "mix"]
+  ],
+  "parameters": [
+    {"id": "mode", "name": "Mode", "type": "choice", "choices": ["Clean", "Opto", "Vintage"], "default": 0, "description": "Clean: neutral und präzise. Opto: sanft, Release wird bei starker Kompression länger. Vintage: zupackend mit leichter Sättigung"},
+    {"id": "threshold", "name": "Threshold", "type": "float", "min": -60, "max": 0, "default": -18, "unit": "dB", "step": 0.1, "description": "Ab diesem Pegel setzt die Kompression ein"},
+    {"id": "ratio", "name": "Ratio", "type": "float", "min": 1, "max": 20, "default": 4, "unit": ":1", "centre": 4, "step": 0.1, "description": "Wie stark Pegel über dem Threshold reduziert werden (20:1 = fast Limiter)"},
+    {"id": "attack", "name": "Attack", "type": "float", "min": 0.1, "max": 100, "default": 10, "unit": "ms", "centre": 10, "description": "Wie schnell die Kompression greift – längere Zeiten lassen Transienten durch (mehr Punch)"},
+    {"id": "release", "name": "Release", "type": "float", "min": 10, "max": 1500, "default": 150, "unit": "ms", "centre": 150, "description": "Wie schnell die Kompression wieder loslässt"},
+    {"id": "knee", "name": "Knee", "type": "float", "min": 0, "max": 24, "default": 6, "unit": "dB", "description": "Weicher Übergang rund um den Threshold"},
+    {"id": "schp", "name": "SC High-Pass", "type": "float", "min": 20, "max": 500, "default": 20, "unit": "Hz", "centre": 100, "description": "Filtert Bässe aus dem Steuersignal – verhindert Pumpen durch Kick und Bass"},
+    {"id": "extsc", "name": "Ext. Sidechain", "type": "bool", "default": false, "description": "Steuersignal vom Sidechain-Eingang statt vom eigenen Signal (in der DAW routen)"},
+    {"id": "automakeup", "name": "Auto Makeup", "type": "bool", "default": true, "description": "Gleicht den Lautstärkeverlust automatisch aus"},
+    {"id": "makeup", "name": "Makeup", "type": "float", "min": -12, "max": 24, "default": 0, "unit": "dB", "step": 0.1, "description": "Zusätzliche Ausgangsverstärkung"},
+    {"id": "mix", "name": "Mix", "type": "float", "min": 0, "max": 100, "default": 100, "unit": "%", "description": "Parallel-Kompression: Anteil des komprimierten Signals"}
+  ],
+  "presets": [
+    {"name": "Vocal Smooth", "values": {"mode": 1, "threshold": -22, "ratio": 3, "attack": 8, "release": 200, "knee": 10, "schp": 90, "makeup": 0, "mix": 100}},
+    {"name": "Drum Smash", "values": {"mode": 2, "threshold": -30, "ratio": 10, "attack": 1, "release": 60, "knee": 2, "mix": 45}},
+    {"name": "Bus Glue", "values": {"mode": 0, "threshold": -16, "ratio": 2, "attack": 30, "release": 300, "knee": 8, "schp": 60, "mix": 100}},
+    {"name": "Bass Control", "values": {"mode": 1, "threshold": -20, "ratio": 5, "attack": 15, "release": 120, "knee": 6}},
+    {"name": "Snare Punch", "values": {"mode": 2, "threshold": -24, "ratio": 6, "attack": 25, "release": 80, "knee": 3, "makeup": 1}},
+    {"name": "Sidechain Duck", "values": {"mode": 0, "threshold": -36, "ratio": 8, "attack": 2, "release": 180, "knee": 4, "extsc": true, "automakeup": false}}
+  ]
+}

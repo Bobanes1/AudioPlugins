@@ -750,6 +750,15 @@ namespace apb::app
               << "- Belegung nach General MIDI: Kick C1/C2 (Note 36), Snare D (38), Rimshot C# (37), Clap D# (39),\n"
               << "  Hi-Hat zu F# (42), Pedal G# (44), offen A# (46), Toms F/G/A/B/C/D (41-50), Crash C# (49), Ride D# (51).\n"
               << "- Damit passen MIDI-Grooves und Drum-Racks aus anderen Drum-Plugins direkt.\n\n"
+              << "PRESETS\n"
+              << T ("- Oben rechts im Plugin: Preset wählen, mit < > durchblättern, \"Speichern\" legt ein eigenes Preset an.\n")
+              << T ("- Eigene Presets liegen im Benutzerordner unter AudioPlugins/Presets und stehen in allen Projekten zur Verfügung.\n\n")
+              << "SIDECHAIN (Punch Comp, Pump)\n"
+              << T ("- Ableton: im Plugin-Gerät \"Sidechain\" aufklappen bzw. die Quelle im Audio-From-Menü des Plugins wählen.\n")
+              << T ("- Logic Pro: oben rechts im Plugin-Fenster unter \"Side Chain\" die Spur auswählen.\n")
+              << T ("- FL Studio: Mixer-Spur der Quelle per Rechtsklick auf den Pfeil \"Sidechain to this track\" routen, im Plugin\n")
+              << T ("  unter Wrapper > Processing den Eingang 2 dem Sidechain zuordnen.\n")
+              << T ("- Punch Comp: \"Ext. Sidechain\" einschalten. Pump: Trigger auf \"Sidechain\" stellen.\n\n")
               << "PROBLEME?\n"
            #if JUCE_MAC
               << T ("- \"Plugin ist beschädigt\" / wird blockiert: Terminal öffnen und ausführen:\n")

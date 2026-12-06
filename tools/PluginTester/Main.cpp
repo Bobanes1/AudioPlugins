@@ -49,6 +49,11 @@ namespace
             if (block == 0)   { midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
                                 midi.addEvent (juce::MidiMessage::noteOn (1, 64, (juce::uint8) 90), 10); }
             // kleiner GM-Drum-Groove (Kick, Snare, Hi-Hats, Tom, Crash) fuer Drum-Instrumente
+            // (APB_NO_DRUMS=1: nur die beiden Noten, z.B. um Tonhoehen nachzumessen)
+            static const bool noDrums = juce::SystemStats::getEnvironmentVariable ("APB_NO_DRUMS", {}).isNotEmpty();
+            if (noDrums) { if (block == 200) { midi.addEvent (juce::MidiMessage::noteOff (1, 60), 0);
+                                               midi.addEvent (juce::MidiMessage::noteOff (1, 64), 0); }
+                           return; }
             if (block % 20 == 0)  midi.addEvent (juce::MidiMessage::noteOn (10, block % 40 == 0 ? 36 : 38, (juce::uint8) 110), 0);
             if (block % 10 == 5)  midi.addEvent (juce::MidiMessage::noteOn (10, block % 80 == 75 ? 46 : 42, (juce::uint8) 80), 0);
             if (block == 120)     midi.addEvent (juce::MidiMessage::noteOn (10, 45, (juce::uint8) 100), 0);

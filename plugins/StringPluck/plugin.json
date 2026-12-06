@@ -1,0 +1,34 @@
+{
+  "id": "StringPluck",
+  "name": "String Pluck",
+  "code": "Stri",
+  "type": "instrument",
+  "category": "Physical Modeling",
+  "vst3Categories": ["Instrument", "Synth"],
+  "version": "1.0.0",
+  "color": "#c9a227",
+  "description": "Gezupfte Saiten per Physical Modeling: Eine simulierte Saite schwingt wie in echt – mit Anschlagstärke, Zupfposition, Dämpfung und Resonanzkörper (Gitarre, Harfe, Koto). Klingt bei jeder Note etwas anders und lebendig, ganz ohne Samples.",
+  "tags": ["Pluck", "Gitarre", "Harfe", "Koto", "Physical Modeling", "Akustisch"],
+  "layout": [
+    ["body", "pick", "position", "damping"],
+    ["decay", "release", "width", "volume"]
+  ],
+  "parameters": [
+    {"id": "body", "name": "Body", "type": "choice", "choices": ["Gitarre", "Harfe", "Koto"], "default": 0, "description": "Resonanzkörper des Instruments"},
+    {"id": "pick", "name": "Pick", "type": "choice", "choices": ["Soft", "Medium", "Bright"], "default": 1, "description": "Anschlag: Finger (weich), Plektrum oder hart und hell"},
+    {"id": "position", "name": "Position", "type": "float", "min": 2, "max": 50, "default": 18, "unit": "%", "description": "Zupfposition – nah am Steg (klein) klingt dünn und hell, in der Mitte (50 %) rund und hohl"},
+    {"id": "damping", "name": "Damping", "type": "float", "min": 0, "max": 100, "default": 35, "unit": "%", "description": "Wie schnell die Höhen verklingen"},
+    {"id": "decay", "name": "Decay", "type": "float", "min": 0.2, "max": 20, "default": 4, "unit": "s", "centre": 3, "step": 0.01, "description": "Ausklingzeit der Saite (bei gehaltener Taste)"},
+    {"id": "release", "name": "Release", "type": "float", "min": 10, "max": 3000, "default": 250, "unit": "ms", "centre": 300, "description": "Ausklingzeit nach dem Loslassen (Abdämpfen)"},
+    {"id": "width", "name": "Width", "type": "float", "min": 0, "max": 100, "default": 50, "unit": "%", "description": "Stereo-Breite: tiefe Saiten links, hohe rechts"},
+    {"id": "volume", "name": "Volume", "type": "float", "min": -36, "max": 6, "default": -6, "unit": "dB", "description": "Lautstärke"}
+  ],
+  "presets": [
+    {"name": "Akustikgitarre", "values": {"body": 0, "pick": 1, "position": 18, "damping": 35, "decay": 4, "release": 250, "width": 50}},
+    {"name": "Fingerstyle", "values": {"body": 0, "pick": 0, "position": 30, "damping": 55, "decay": 3, "release": 300, "width": 40}},
+    {"name": "Konzertharfe", "values": {"body": 1, "pick": 0, "position": 45, "damping": 25, "decay": 8, "release": 1500, "width": 70}},
+    {"name": "Koto", "values": {"body": 2, "pick": 2, "position": 10, "damping": 20, "decay": 5, "release": 400, "width": 50}},
+    {"name": "Muted Pluck", "values": {"body": 0, "pick": 1, "position": 15, "damping": 85, "decay": 0.6, "release": 80, "width": 30}},
+    {"name": "Glass Strings", "values": {"body": 1, "pick": 2, "position": 6, "damping": 5, "decay": 12, "release": 2000, "width": 90, "volume": -9}}
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "GrooveKit",
+  "name": "Groove Kit",
+  "code": "Grvk",
+  "type": "instrument",
+  "category": "Drums",
+  "vst3Categories": ["Instrument", "Drum"],
+  "version": "1.0.0",
+  "color": "#ffb74d",
+  "tailSeconds": 4,
+  "description": "Drum-Instrument mit 11 Kit-Teilen (Kick, Snare, Rimshot, Clap, Hi-Hats, 6 Toms, Crash, Ride) im General-MIDI-Layout. Drei Kits (Studio, Vintage, Electronic), Raumhall und Bus-Sättigung – funktioniert direkt mit MIDI-Drum-Grooves und Drum-Racks.",
+  "tags": ["Drums", "Schlagzeug", "Groove", "General MIDI", "Drum-Pads"],
+  "layout": [
+    ["kick", "kicktune", "kickdecay", "snare", "snaretune", "snappy"],
+    ["hats", "hatdecay", "toms", "tomtune", "cymbals", "cymdecay"],
+    ["kit", "room", "drive", "volume"]
+  ],
+  "pads": [
+    { "note": 36, "name": "Kick" },
+    { "note": 38, "name": "Snare" },
+    { "note": 37, "name": "Rim" },
+    { "note": 39, "name": "Clap" },
+    { "note": 42, "name": "HH Closed" },
+    { "note": 46, "name": "HH Open" },
+    { "note": 44, "name": "HH Pedal" },
+    { "note": 50, "name": "Tom Hi" },
+    { "note": 47, "name": "Tom Mid" },
+    { "note": 43, "name": "Tom Floor" },
+    { "note": 49, "name": "Crash" },
+    { "note": 51, "name": "Ride" }
+  ],
+  "parameters": [
+    { "id": "kick",      "name": "Kick",        "type": "float", "min": -36, "max": 6,  "default": 0,  "unit": "dB", "description": "Lautstärke Bassdrum" },
+    { "id": "kicktune",  "name": "Kick Tune",   "type": "float", "min": -12, "max": 12, "default": 0,  "unit": "st", "description": "Stimmung Bassdrum in Halbtönen" },
+    { "id": "kickdecay", "name": "Kick Decay",  "type": "float", "min": 0,   "max": 100, "default": 40, "unit": "%", "description": "Ausklingen der Bassdrum (hoch = 808-Boom)" },
+    { "id": "snare",     "name": "Snare",       "type": "float", "min": -36, "max": 6,  "default": 0,  "unit": "dB", "description": "Lautstärke Snare, Rimshot und Clap" },
+    { "id": "snaretune", "name": "Snare Tune",  "type": "float", "min": -12, "max": 12, "default": 0,  "unit": "st", "description": "Stimmung der Snare" },
+    { "id": "snappy",    "name": "Snappy",      "type": "float", "min": 0,   "max": 100, "default": 60, "unit": "%", "description": "Anteil und Länge des Snare-Teppichs" },
+    { "id": "hats",      "name": "Hi-Hats",     "type": "float", "min": -36, "max": 6,  "default": -3, "unit": "dB", "description": "Lautstärke Hi-Hats" },
+    { "id": "hatdecay",  "name": "Hat Decay",   "type": "float", "min": 0,   "max": 100, "default": 50, "unit": "%", "description": "Länge der offenen Hi-Hat" },
+    { "id": "toms",      "name": "Toms",        "type": "float", "min": -36, "max": 6,  "default": 0,  "unit": "dB", "description": "Lautstärke Toms" },
+    { "id": "tomtune",   "name": "Tom Tune",    "type": "float", "min": -12, "max": 12, "default": 0,  "unit": "st", "description": "Stimmung aller Toms" },
+    { "id": "cymbals",   "name": "Cymbals",     "type": "float", "min": -36, "max": 6,  "default": -4, "unit": "dB", "description": "Lautstärke Crash und Ride" },
+    { "id": "cymdecay",  "name": "Cym Decay",   "type": "float", "min": 0,   "max": 100, "default": 50, "unit": "%", "description": "Ausklingen der Becken" },
+    { "id": "kit",       "name": "Kit",         "type": "choice", "choices": ["Studio", "Vintage", "Electronic"], "default": 0, "description": "Grundsound: modernes Studio-Kit, warmes 70er-Kit oder Drum-Machine" },
+    { "id": "room",      "name": "Room",        "type": "float", "min": 0,   "max": 100, "default": 20, "unit": "%", "description": "Raumanteil (Ambience-Mikrofone)" },
+    { "id": "drive",     "name": "Drive",       "type": "float", "min": 0,   "max": 100, "default": 15, "unit": "%", "description": "Sättigung auf dem Drum-Bus" },
+    { "id": "volume",    "name": "Volume",      "type": "float", "min": -36, "max": 6,  "default": -3, "unit": "dB", "description": "Gesamtlautstärke" }
+  ]
+}

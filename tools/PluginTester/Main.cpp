@@ -10,6 +10,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_events/juce_events.h>
+#include <juce_audio_formats/juce_audio_formats.h>
 
 namespace
 {
@@ -65,6 +66,10 @@ namespace
         juce::AudioBuffer<float> buf (2, bs);
         juce::Random rng (42);
         Stats total; double rmsSum = 0.0; int blocks = 0;
+
+        // optional: ersten Durchlauf als WAV speichern (Umgebungsvariable APB_RENDER_DIR)
+        juce::AudioBuffer<float> recording (2, 400 * bs);
+        const auto renderDir = juce::SystemStats::getEnvironmentVariable ("APB_RENDER_DIR", {});
         bool ok = true;
 
         for (int pass = 0; pass < 2; ++pass)
@@ -82,6 +87,11 @@ namespace
                 {
                     if (block == 0)   { midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
                                         midi.addEvent (juce::MidiMessage::noteOn (1, 64, (juce::uint8) 90), 10); }
+                    // kleiner GM-Drum-Groove (Kick, Snare, Hi-Hats, Tom, Crash) fuer Drum-Instrumente
+                    if (block % 20 == 0)  midi.addEvent (juce::MidiMessage::noteOn (10, block % 40 == 0 ? 36 : 38, (juce::uint8) 110), 0);
+                    if (block % 10 == 5)  midi.addEvent (juce::MidiMessage::noteOn (10, block % 80 == 75 ? 46 : 42, (juce::uint8) 80), 0);
+                    if (block == 120)     midi.addEvent (juce::MidiMessage::noteOn (10, 45, (juce::uint8) 100), 0);
+                    if (block == 160)     midi.addEvent (juce::MidiMessage::noteOn (10, 49, (juce::uint8) 120), 0);
                     if (block == 200) { midi.addEvent (juce::MidiMessage::noteOff (1, 60), 0);
                                         midi.addEvent (juce::MidiMessage::noteOff (1, 64), 0); }
                 }
@@ -97,11 +107,26 @@ namespace
                 }
 
                 inst->processBlock (buf, midi);
+                if (pass == 0)
+                    for (int ch = 0; ch < 2; ++ch)
+                        recording.copyFrom (ch, block * bs, buf, ch, 0, bs);
                 auto s = analyse (buf);
                 total.finite &= s.finite;
                 total.peak = juce::jmax (total.peak, s.peak);
                 rmsSum += s.rms; ++blocks;
             }
+        }
+
+        if (renderDir.isNotEmpty())
+        {
+            const auto file = juce::File (renderDir).getChildFile (inst->getName().removeCharacters (" ") + ".wav");
+            file.getParentDirectory().createDirectory();
+            file.deleteFile();
+            juce::WavAudioFormat wav;
+            std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::FileOutputStream> (file);
+            const auto options = juce::AudioFormatWriterOptions().withSampleRate (sr).withNumChannels (2).withBitsPerSample (24);
+            if (auto out = wav.createWriterFor (stream, options))
+                out->writeFromAudioSampleBuffer (recording, 0, recording.getNumSamples());
         }
 
         total.rms = rmsSum / juce::jmax (1, blocks);

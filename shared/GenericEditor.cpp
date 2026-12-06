@@ -102,6 +102,60 @@ namespace apb
     };
 
     //==============================================================================
+    /** Drum-Pad: spielt beim Klicken eine MIDI-Note ueber das Bildschirm-Keyboard. */
+    class GenericEditor::PadButton : public juce::Component
+    {
+    public:
+        PadButton (juce::MidiKeyboardState& s, int noteNumber, juce::String padName, juce::Colour accentColour)
+            : state (s), note (noteNumber), name (std::move (padName)), accent (accentColour)
+        {
+            setMouseCursor (juce::MouseCursor::PointingHandCursor);
+        }
+
+        void paint (juce::Graphics& g) override
+        {
+            auto r = getLocalBounds().toFloat().reduced (3.0f);
+            g.setColour (down ? accent : Colours::panelLight);
+            g.fillRoundedRectangle (r, 8.0f);
+            g.setColour (accent.withAlpha (down ? 1.0f : (isMouseOver() ? 0.8f : 0.35f)));
+            g.drawRoundedRectangle (r, 8.0f, 1.5f);
+            g.setColour (down ? Colours::background : Colours::text);
+            g.setFont (juce::Font (juce::FontOptions (13.0f, juce::Font::bold)));
+            g.drawText (name, r.reduced (4.0f, 2.0f).withTrimmedBottom (12.0f), juce::Justification::centred);
+            g.setColour (down ? Colours::background.withAlpha (0.7f) : Colours::textDim);
+            g.setFont (juce::Font (juce::FontOptions (10.0f)));
+            g.drawText (juce::MidiMessage::getMidiNoteName (note, true, true, 4), r.reduced (4.0f, 4.0f),
+                        juce::Justification::centredBottom);
+        }
+
+        void mouseDown (const juce::MouseEvent& e) override
+        {
+            // weiter unten geklickt = staerker angeschlagen
+            const auto velocity = juce::jlimit (0.3f, 1.0f, 0.45f + 0.55f * (float) e.y / (float) juce::jmax (1, getHeight()));
+            state.noteOn (1, note, velocity);
+            down = true;
+            repaint();
+        }
+
+        void mouseUp (const juce::MouseEvent&) override
+        {
+            state.noteOff (1, note, 0.0f);
+            down = false;
+            repaint();
+        }
+
+        void mouseEnter (const juce::MouseEvent&) override { repaint(); }
+        void mouseExit (const juce::MouseEvent&) override  { repaint(); }
+
+    private:
+        juce::MidiKeyboardState& state;
+        int note;
+        juce::String name;
+        juce::Colour accent;
+        bool down = false;
+    };
+
+    //==============================================================================
     GenericEditor::GenericEditor (PluginBase& p)
         : juce::AudioProcessorEditor (p),
           proc (p),
@@ -156,7 +210,16 @@ namespace apb
         int width  = juce::jmax (380, (int) maxCols * cellW + 2 * margin);
         int height = headerH + (int) juce::jmax ((size_t) 1, rows.size()) * cellH + footerH + 10;
 
-        if (proc.isInstrument())
+        if (auto* padSpecs = spec["pads"].getArray(); proc.isInstrument() && padSpecs != nullptr && ! padSpecs->isEmpty())
+        {
+            for (auto& ps : *padSpecs)
+                addAndMakeVisible (pads.add (new PadButton (proc.keyboardState, (int) ps["note"], ps["name"].toString(), lnf.accent)));
+
+            padsPerRow = juce::jmax ((int) maxCols, (pads.size() + 1) / 2);
+            const int padRows = (pads.size() + padsPerRow - 1) / padsPerRow;
+            height += padRows * padH + 10;
+        }
+        else if (proc.isInstrument())
         {
             keyboard = std::make_unique<juce::MidiKeyboardComponent> (proc.keyboardState, juce::MidiKeyboardComponent::horizontalKeyboard);
             keyboard->setAvailableRange (36, 96);
@@ -205,6 +268,8 @@ namespace apb
                          .reduced (margin - 8, 0).toFloat();
         if (keyboard != nullptr)
             panel = panel.withTrimmedBottom ((float) keyboardH + 10.0f);
+        if (! pads.isEmpty())
+            panel = panel.withTrimmedBottom ((float) (((pads.size() + padsPerRow - 1) / padsPerRow) * padH + 10));
         g.setColour (Colours::panel);
         g.fillRoundedRectangle (panel, 12.0f);
 
@@ -223,6 +288,16 @@ namespace apb
         {
             keyboard->setBounds (area.removeFromBottom (keyboardH));
             area.removeFromBottom (10);
+        }
+
+        if (! pads.isEmpty())
+        {
+            const int padRows = (pads.size() + padsPerRow - 1) / padsPerRow;
+            auto padArea = area.removeFromBottom (padRows * padH);
+            area.removeFromBottom (10);
+            const int padW = padArea.getWidth() / padsPerRow;
+            for (int i = 0; i < pads.size(); ++i)
+                pads[i]->setBounds (padArea.getX() + (i % padsPerRow) * padW, padArea.getY() + (i / padsPerRow) * padH, padW, padH);
         }
 
         const int rowH = rows.empty() ? cellH : area.getHeight() / (int) rows.size();

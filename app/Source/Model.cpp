@@ -58,7 +58,7 @@ namespace apb::app
            #else
             juce::ZipFile z (zip);
             if (z.getNumEntries() == 0)
-                return juce::Result::fail ("Download ist kein gueltiges ZIP");
+                return juce::Result::fail (T ("Download ist kein gültiges ZIP"));
             return z.uncompressTo (dest, true);
            #endif
         }
@@ -110,11 +110,11 @@ namespace apb::app
             for (auto& c : copies)
                 if (! c.dest.getChildFile ("Contents").isDirectory())
                     return juce::Result::fail ("Installation nach " + c.dest.getParentDirectory().getFullPathName()
-                                               + " nicht moeglich (Administratorrechte wurden nicht erteilt?)");
+                                               + T (" nicht möglich (Administratorrechte wurden nicht erteilt?)"));
             return juce::Result::ok();
            #else
             juce::ignoreUnused (tempDir);
-            return juce::Result::fail ("Keine Schreibrechte fuer " + copies.getFirst().dest.getParentDirectory().getFullPathName());
+            return juce::Result::fail (T ("Keine Schreibrechte für ") + copies.getFirst().dest.getParentDirectory().getFullPathName());
            #endif
         }
     }
@@ -258,7 +258,7 @@ namespace apb::app
         out.flush();
 
         if (done == 0 || (total > 0 && done < total))
-            return juce::Result::fail ("Download von " + name + " unvollstaendig");
+            return juce::Result::fail ("Download von " + name + T (" unvollständig"));
         return juce::Result::ok();
     }
 
@@ -291,7 +291,7 @@ namespace apb::app
                 for (auto& v : *arr)
                     list.add (PluginInfo::fromVar (v));
             else if (error.isEmpty())
-                error = "Katalog ist ungueltig";
+                error = T ("Katalog ist ungültig");
 
             if (error.isEmpty())
                 cache.replaceWithText (text);
@@ -303,7 +303,7 @@ namespace apb::app
                     plugins = list;
 
                 if (error.isEmpty())
-                    message = juce::String (plugins.size()) + " Plugins verfuegbar";
+                    message = juce::String (plugins.size()) + T (" Plugins verfügbar");
                 else if (fromCache)
                     message = "Offline (" + error + ") - zeige zuletzt geladenen Katalog";
                 else
@@ -434,7 +434,7 @@ namespace apb::app
                     }
 
                 if (found == 0)
-                    errors.add (p.name + ": Paket enthaelt kein Plugin");
+                    errors.add (p.name + T (": Paket enthält kein Plugin"));
                 else
                 {
                     okIds.add (p.id);

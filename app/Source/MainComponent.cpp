@@ -80,7 +80,7 @@ namespace apb::app
                 {
                     const auto id = current;
                     juce::AlertWindow::showOkCancelBox (juce::MessageBoxIconType::QuestionIcon, p->name + " entfernen?",
-                        "Das Plugin wird aus deinem Plugin-Ordner geloescht. Projekte, die es verwenden, finden es danach nicht mehr.",
+                        T ("Das Plugin wird aus deinem Plugin-Ordner gelöscht. Projekte, die es verwenden, finden es danach nicht mehr."),
                         "Entfernen", "Abbrechen", nullptr,
                         juce::ModalCallbackFunction::create ([this, id] (int r) { if (r == 1) model.uninstall (id); }));
                 }
@@ -121,7 +121,7 @@ namespace apb::app
             installButton.setEnabled (! busy);
             removeButton.setVisible (status != Status::notInstalled);
             removeButton.setEnabled (! busy);
-            revealButton.setButtonText (status == Status::notInstalled ? "Plugin-Ordner oeffnen" : "Im Ordner zeigen");
+            revealButton.setButtonText (status == Status::notInstalled ? T ("Plugin-Ordner öffnen") : "Im Ordner zeigen");
 
             progressValue = model.getProgress (p->id);
             progressBar.setVisible (busy);
@@ -236,7 +236,7 @@ namespace apb::app
             g.drawText (sub, pad, titleY + 34, inner, 20, juce::Justification::centredLeft);
 
             juce::String badge = status == Status::installed ? "Installiert"
-                               : status == Status::updateAvailable ? (installed.isEmpty() ? "Update verfuegbar" : "Update: v" + installed + " -> v" + p->version)
+                               : status == Status::updateAvailable ? (installed.isEmpty() ? T ("Update verfügbar") : "Update: v" + installed + " -> v" + p->version)
                                                                    : "Nicht installiert";
             const auto badgeCol = status == Status::installed ? green : status == Status::updateAvailable ? orange : apb::Colours::textDim;
             const auto bw = juce::roundToInt (juce::GlyphArrangement::getStringWidth (font (12.0f, true), badge)) + 20;
@@ -545,9 +545,9 @@ namespace apb::app
     public:
         IdeaPage()
         {
-            intro.setText ("Beschreibe dein Plugin. Daraus entsteht ein Auftrag, den du Claude (Claude Code mit diesem "
-                           "Repository) gibst. Claude programmiert und testet das Plugin, GitHub baut es automatisch fuer "
-                           "Windows, macOS und Linux - danach erscheint es hier in der App zum Installieren.",
+            intro.setText (T ("Beschreibe dein Plugin. Daraus entsteht ein Auftrag, den du Claude (Claude Code mit diesem "
+                           "Repository) gibst. Claude programmiert und testet das Plugin, GitHub baut es automatisch für "
+                           "Windows, macOS und Linux - danach erscheint es hier in der App zum Installieren."),
                            juce::dontSendNotification);
             intro.setColour (juce::Label::textColourId, apb::Colours::textDim);
             intro.setFont (font (14.0f));
@@ -588,7 +588,7 @@ namespace apb::app
             addField (typeLabel, "Art", typeBox);
             addField (categoryLabel, "Kategorie", categoryBox);
             addField (descLabel, "Beschreibung", descEdit);
-            addField (controlsLabel, "Gewuenschte Regler (optional)", controlsEdit);
+            addField (controlsLabel, T ("Gewünschte Regler (optional)"), controlsEdit);
             addField (refLabel, "Inspiration (optional)", refEdit);
 
             prompt.setMultiLine (true, true);
@@ -668,7 +668,7 @@ namespace apb::app
         void updatePrompt()
         {
             juce::String s;
-            s << "Erstelle ein neues Audio-Plugin fuer dieses Repository:\n\n"
+            s << T ("Erstelle ein neues Audio-Plugin für dieses Repository:\n\n")
               << "Name: " << pluginName() << "\n"
               << "Art: " << (typeBox.getSelectedId() == 2 ? "Instrument (spielbar per MIDI)" : "Effekt") << "\n"
               << "Kategorie: " << categoryBox.getText() << "\n\n"
@@ -677,16 +677,16 @@ namespace apb::app
                 s << "\nGewuenschte Regler: " << controlsEdit.getText().trim() << "\n";
             if (refEdit.getText().trim().isNotEmpty())
                 s << "\nInspiration: " << refEdit.getText().trim() << "\n";
-            s << "\nBitte halte dich an CLAUDE.md: Plugin mit scripts/new_plugin.py anlegen, Parameter in plugin.json "
-                 "definieren, DSP-Code implementieren, lokal bauen und mit dem PluginTester pruefen, dann pushen - "
-                 "der automatische Build veroeffentlicht es fuer die AudioPlugins-App.";
+            s << T ("\nBitte halte dich an CLAUDE.md: Plugin mit scripts/new_plugin.py anlegen, Parameter in plugin.json "
+                 "definieren, DSP-Code implementieren, lokal bauen und mit dem PluginTester prüfen, dann pushen - "
+                 "der automatische Build veröffentlicht es für die AudioPlugins-App.");
             prompt.setText (s, false);
         }
 
         juce::Label intro, nameLabel, typeLabel, categoryLabel, descLabel, controlsLabel, refLabel;
         juce::TextEditor nameEdit, descEdit, controlsEdit, refEdit, prompt;
         juce::ComboBox typeBox, categoryBox;
-        juce::TextButton copyButton { "Auftrag kopieren" }, issueButton { "Als GitHub-Issue oeffnen" };
+        juce::TextButton copyButton { "Auftrag kopieren" }, issueButton { T ("Als GitHub-Issue öffnen") };
     };
 
     //==============================================================================
@@ -713,11 +713,11 @@ namespace apb::app
         {
             juce::String s;
             s << "SO FUNKTIONIERT'S\n"
-              << "1. Im Tab \"Plugins\" ein Plugin auswaehlen und auf \"Installieren\" klicken.\n"
+              << T ("1. Im Tab \"Plugins\" ein Plugin auswählen und auf \"Installieren\" klicken.\n")
               << "2. Die App kopiert das Plugin automatisch in den richtigen Ordner:\n"
               << "      VST3: " << Platform::vst3Dir().getFullPathName() << "\n";
             if (Platform::auDir() != juce::File())
-                s << "      Audio Unit (fuer Logic Pro / GarageBand): " << Platform::auDir().getFullPathName() << "\n";
+                s << T ("      Audio Unit (für Logic Pro / GarageBand): ") << Platform::auDir().getFullPathName() << "\n";
            #if JUCE_WINDOWS
             s << "   Windows fragt dabei einmal nach Administratorrechten (der VST3-Ordner liegt unter \"Programme\").\n";
            #endif
@@ -726,8 +726,8 @@ namespace apb::app
 
            #if JUCE_MAC
             s << "LOGIC PRO\n"
-              << "- Logic Pro neu starten - neue Audio Units werden beim Start automatisch geprueft.\n"
-              << "- Falls ein Plugin fehlt: Logic Pro > Einstellungen > Plug-in-Manager > Plugin auswaehlen > \"Auswahl erneut pruefen\".\n"
+              << T ("- Logic Pro neu starten - neue Audio Units werden beim Start automatisch geprüft.\n")
+              << T ("- Falls ein Plugin fehlt: Logic Pro > Einstellungen > Plug-in-Manager > Plugin auswählen > \"Auswahl erneut prüfen\".\n")
               << "- Effekte: Kanalzug > Audio FX > Audio Units > AudioPlugins.\n"
               << "- Instrumente: Instrument-Slot > AU-Instrumente > AudioPlugins.\n\n";
            #endif
@@ -741,8 +741,8 @@ namespace apb::app
               << "- \"Neu scannen\" klicken. Die Plugins erscheinen im Browser unter Plug-Ins > AudioPlugins.\n\n"
               << "FL STUDIO\n"
               << "- Options > Manage plugins > \"Find installed plugins\" klicken.\n"
-              << "- Effekte im Mixer in einen freien Slot laden, Instrumente ueber Channel Rack > \"+\" hinzufuegen.\n"
-              << "- Tipp: Groove Kit spielt im FL-Piano-Roll auf den Noten C3-D#4 (Kick = C3 in FL-Zaehlung).\n\n";
+              << T ("- Effekte im Mixer in einen freien Slot laden, Instrumente über Channel Rack > \"+\" hinzufügen.\n")
+              << T ("- Tipp: Groove Kit spielt im FL-Piano-Roll auf den Noten C3-D#4 (Kick = C3 in FL-Zählung).\n\n");
            #endif
             s << "ANDERE DAWS (Bitwig, Reaper, Cubase, Studio One, Ardour ...)\n"
               << "- In den Plugin-Einstellungen nach neuen Plugins suchen lassen bzw. den VST3-Ordner neu scannen.\n\n"
@@ -752,11 +752,11 @@ namespace apb::app
               << "- Damit passen MIDI-Grooves und Drum-Racks aus anderen Drum-Plugins direkt.\n\n"
               << "PROBLEME?\n"
            #if JUCE_MAC
-              << "- \"Plugin ist beschaedigt\" / wird blockiert: Terminal oeffnen und ausfuehren:\n"
+              << T ("- \"Plugin ist beschädigt\" / wird blockiert: Terminal öffnen und ausführen:\n")
               << "      xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3 ~/Library/Audio/Plug-Ins/Components\n"
            #endif
               << "- Plugin taucht nicht auf: DAW komplett neu starten und Plugins neu scannen.\n"
-              << "- Projekte merken sich die Plugins ueber Name und Hersteller - Updates bleiben kompatibel.\n";
+              << T ("- Projekte merken sich die Plugins über Name und Hersteller - Updates bleiben kompatibel.\n");
             return s;
         }
 

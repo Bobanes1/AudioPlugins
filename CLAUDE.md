@@ -82,7 +82,8 @@ python3 scripts/build_catalog.py --out /tmp/assets/catalog.json && cp screenshot
 HOME=/tmp/apphome APB_ASSET_DIR=/tmp/assets xvfb-run -a build/AudioPluginsApp_artefacts/Release/AudioPlugins
 ```
 `APB_ASSET_DIR` ersetzt den Download aus dem Release durch einen lokalen Ordner. Bedienen per `xdotool`,
-Bildschirmfoto per `import -window root`. Texte in der App nur ASCII (juce::String aus `const char*`).
+Bildschirmfoto per `import -window root`. UI-Texte mit Umlauten immer über `T("…")` (App) bzw.
+`apb::tr("…")` (Plugins) – ein `juce::String` direkt aus `const char*` ist nur ASCII.
 
 ## Konventionen
 

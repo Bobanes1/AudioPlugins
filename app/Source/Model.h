@@ -2,6 +2,9 @@
 
 #include <juce_gui_extra/juce_gui_extra.h>
 
+/** UI-Text mit Umlauten: Quelltexte sind UTF-8, juce::String aus "const char*" waere nur ASCII. */
+inline juce::String T (const char* utf8) { return juce::String::fromUTF8 (utf8); }
+
 namespace apb::app
 {
     /** Ein Plugin aus dem Katalog (= Inhalt seiner plugin.json). */

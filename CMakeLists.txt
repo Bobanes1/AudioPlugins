@@ -8,6 +8,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Windows: C++-Laufzeit statisch einbinden -> keine "VC++ Redistributable" noetig
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
+# Quelltexte sind UTF-8 (Umlaute in UI-Texten)
+if(MSVC)
+  add_compile_options(/utf-8)
+endif()
+
 if(APPLE)
   set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 endif()

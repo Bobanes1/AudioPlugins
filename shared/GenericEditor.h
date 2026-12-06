@@ -6,13 +6,15 @@
 namespace apb
 {
     /**
-        Erzeugt die Plugin-Oberflaeche automatisch aus den Parametern in plugin.json:
-        float -> Drehregler, choice -> Auswahlliste, bool -> Schalter.
-        Optional legt "layout": [["a","b"],["c"]] in plugin.json die Reihen fest.
-        Instrumente bekommen zusaetzlich ein Bildschirm-Keyboard - oder Drum-Pads,
-        wenn plugin.json "pads": [{"note":36,"name":"Kick"}, ...] enthaelt.
+        Erzeugt die Plugin-Oberflaeche automatisch aus plugin.json:
+        - float -> Drehregler, choice -> Auswahlliste, bool -> Schalter
+        - optional "layout": [["a","b"],["c"]] legt die Reihen fest
+        - Preset-Leiste (Werks-Presets aus "presets" + eigene Presets)
+        - Pegelanzeigen ("meters": ["in","out","gr"], Standard: Effekt in/out, Instrument out)
+        - Instrumente: Bildschirm-Keyboard oder Drum-Pads ("pads": [{"note":36,"name":"Kick"}, ...])
     */
-    class GenericEditor : public juce::AudioProcessorEditor
+    class GenericEditor : public juce::AudioProcessorEditor,
+                          private juce::Timer
     {
     public:
         explicit GenericEditor (PluginBase&);
@@ -24,6 +26,14 @@ namespace apb
     private:
         class ParamControl;
         class PadButton;
+        class Meter;
+
+        void timerCallback() override;
+        void rebuildPresetMenu();
+        void presetChosen();
+        void stepPreset (int delta);
+        void savePresetDialog();
+        juce::Rectangle<int> controlsArea() const;
 
         PluginBase& proc;
         LookAndFeel lnf;
@@ -31,10 +41,17 @@ namespace apb
         std::vector<std::vector<ParamControl*>> rows;
         std::unique_ptr<juce::MidiKeyboardComponent> keyboard;
         juce::OwnedArray<PadButton> pads;
+        juce::OwnedArray<Meter> meters;
         int padsPerRow = 6;
-        juce::String title, subtitle, version;
 
-        static constexpr int cellW = 112, cellH = 136, headerH = 78, footerH = 26, margin = 20, keyboardH = 70, padH = 54;
+        juce::ComboBox presetBox;
+        juce::TextButton prevButton { "<" }, nextButton { ">" }, saveButton;
+        juce::Array<juce::File> userPresetFiles;
+
+        juce::String title, subtitle;
+
+        static constexpr int cellW = 112, cellH = 136, headerH = 82, footerH = 26, margin = 20,
+                             keyboardH = 70, padH = 54, meterW = 18, presetBarW = 330;
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GenericEditor)
     };

@@ -5,7 +5,7 @@
   "type": "instrument",
   "category": "Synthesizer",
   "vst3Categories": ["Instrument", "Synth"],
-  "version": "1.0.0",
+  "version": "1.1.0",
   "color": "#b388ff",
   "tailSeconds": 3,
   "description": "Polyphoner Zwei-Oszillator-Synthesizer (8 Stimmen) mit Resonanzfilter, Filter-Hüllkurve und Amp-ADSR. Ideal für Pads, Bässe und Leads.",
@@ -15,17 +15,24 @@
     ["attack", "decay", "sustain", "release", "velocity", "volume"]
   ],
   "parameters": [
-    { "id": "wave",      "name": "Wave",      "type": "choice", "choices": ["Saw", "Square", "Triangle", "Sine"], "default": 0, "description": "Wellenform der Oszillatoren" },
-    { "id": "detune",    "name": "Detune",    "type": "float", "min": 0,  "max": 50,    "default": 12,   "unit": "ct", "description": "Verstimmung des zweiten Oszillators - macht den Klang breiter" },
-    { "id": "sub",       "name": "Sub",       "type": "float", "min": 0,  "max": 100,   "default": 25,   "unit": "%",  "description": "Sinus eine Oktave tiefer" },
-    { "id": "cutoff",    "name": "Cutoff",    "type": "float", "min": 40, "max": 18000, "default": 2500, "unit": "Hz", "centre": 1500, "description": "Filterfrequenz" },
-    { "id": "resonance", "name": "Resonance", "type": "float", "min": 0,  "max": 100,   "default": 20,   "unit": "%",  "description": "Betonung an der Filterfrequenz" },
-    { "id": "envamount", "name": "Env Amt",   "type": "float", "min": -100, "max": 100, "default": 35,   "unit": "%",  "description": "Wie stark die Hüllkurve das Filter öffnet" },
-    { "id": "attack",    "name": "Attack",    "type": "float", "min": 1,  "max": 5000,  "default": 5,    "unit": "ms", "centre": 300, "description": "Einschwingzeit" },
-    { "id": "decay",     "name": "Decay",     "type": "float", "min": 1,  "max": 5000,  "default": 400,  "unit": "ms", "centre": 400, "description": "Abklingzeit" },
-    { "id": "sustain",   "name": "Sustain",   "type": "float", "min": 0,  "max": 100,   "default": 70,   "unit": "%",  "description": "Haltepegel" },
-    { "id": "release",   "name": "Release",   "type": "float", "min": 1,  "max": 8000,  "default": 350,  "unit": "ms", "centre": 500, "description": "Ausklingzeit nach dem Loslassen" },
-    { "id": "velocity",     "name": "Velocity",  "type": "float", "min": 0,  "max": 100,   "default": 60,   "unit": "%",  "description": "Wie stark die Anschlagstärke die Lautstärke beeinflusst" },
-    { "id": "volume",    "name": "Volume",    "type": "float", "min": -36, "max": 6,    "default": -6,   "unit": "dB", "description": "Gesamtlautstärke" }
+    {"id": "wave", "name": "Wave", "type": "choice", "choices": ["Saw", "Square", "Triangle", "Sine"], "default": 0, "description": "Wellenform der Oszillatoren"},
+    {"id": "detune", "name": "Detune", "type": "float", "min": 0, "max": 50, "default": 12, "unit": "ct", "description": "Verstimmung des zweiten Oszillators - macht den Klang breiter"},
+    {"id": "sub", "name": "Sub", "type": "float", "min": 0, "max": 100, "default": 25, "unit": "%", "description": "Sinus eine Oktave tiefer"},
+    {"id": "cutoff", "name": "Cutoff", "type": "float", "min": 40, "max": 18000, "default": 2500, "unit": "Hz", "centre": 1500, "description": "Filterfrequenz"},
+    {"id": "resonance", "name": "Resonance", "type": "float", "min": 0, "max": 100, "default": 20, "unit": "%", "description": "Betonung an der Filterfrequenz"},
+    {"id": "envamount", "name": "Env Amt", "type": "float", "min": -100, "max": 100, "default": 35, "unit": "%", "description": "Wie stark die Hüllkurve das Filter öffnet"},
+    {"id": "attack", "name": "Attack", "type": "float", "min": 1, "max": 5000, "default": 5, "unit": "ms", "centre": 300, "description": "Einschwingzeit"},
+    {"id": "decay", "name": "Decay", "type": "float", "min": 1, "max": 5000, "default": 400, "unit": "ms", "centre": 400, "description": "Abklingzeit"},
+    {"id": "sustain", "name": "Sustain", "type": "float", "min": 0, "max": 100, "default": 70, "unit": "%", "description": "Haltepegel"},
+    {"id": "release", "name": "Release", "type": "float", "min": 1, "max": 8000, "default": 350, "unit": "ms", "centre": 500, "description": "Ausklingzeit nach dem Loslassen"},
+    {"id": "velocity", "name": "Velocity", "type": "float", "min": 0, "max": 100, "default": 60, "unit": "%", "description": "Wie stark die Anschlagstärke die Lautstärke beeinflusst"},
+    {"id": "volume", "name": "Volume", "type": "float", "min": -36, "max": 6, "default": -6, "unit": "dB", "description": "Gesamtlautstärke"}
+  ],
+  "presets": [
+    {"name": "Warm Pad", "values": {"wave": 0, "detune": 18, "sub": 20, "cutoff": 1400, "resonance": 15, "envamount": 20, "attack": 600, "decay": 1200, "sustain": 80, "release": 1500, "volume": -8}},
+    {"name": "Fat Bass", "values": {"wave": 1, "detune": 8, "sub": 70, "cutoff": 600, "resonance": 30, "envamount": 50, "attack": 2, "decay": 250, "sustain": 40, "release": 120, "volume": -6}},
+    {"name": "Bright Lead", "values": {"wave": 0, "detune": 25, "sub": 0, "cutoff": 5000, "resonance": 25, "envamount": 30, "attack": 5, "decay": 300, "sustain": 75, "release": 250, "volume": -8}},
+    {"name": "Pluck", "values": {"wave": 0, "detune": 10, "sub": 15, "cutoff": 400, "resonance": 35, "envamount": 80, "attack": 1, "decay": 220, "sustain": 0, "release": 200, "volume": -6}},
+    {"name": "Soft Keys", "values": {"wave": 2, "detune": 6, "sub": 10, "cutoff": 3000, "resonance": 5, "envamount": 15, "attack": 3, "decay": 900, "sustain": 40, "release": 500, "volume": -6}}
   ]
 }

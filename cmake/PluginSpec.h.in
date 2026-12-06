@@ -1,7 +1,11 @@
 // Automatisch generiert aus plugin.json - nicht bearbeiten.
+// Der JSON-Text ist in Stuecke geteilt (MSVC erlaubt max. ~16 KB pro String-Literal).
 #pragma once
 
 namespace apb::generated
 {
-    static const char* const pluginSpecJson = R"APBSPEC(@APB_SPEC_JSON@)APBSPEC";
+    static const char* const pluginSpecParts[] = {
+@APB_SPEC_PARTS@
+        nullptr
+    };
 }

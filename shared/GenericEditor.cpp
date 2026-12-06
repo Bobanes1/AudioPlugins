@@ -156,6 +156,75 @@ namespace apb
     };
 
     //==============================================================================
+    /** Senkrechte Pegelanzeige (IN / OUT in dBFS) oder Pegelreduktion (GR). */
+    class GenericEditor::Meter : public juce::Component
+    {
+    public:
+        enum class Kind { input, output, reduction };
+
+        Meter (Kind k, juce::Colour accentColour) : kind (k), accent (accentColour) {}
+
+        void setValue (float v)
+        {
+            if (kind == Kind::reduction)
+            {
+                value = v > value ? v : value + (v - value) * 0.25f;
+            }
+            else
+            {
+                const auto db = juce::Decibels::gainToDecibels (v, -70.0f);
+                value = db > value ? db : juce::jmax (db, value - 1.5f);   // schnell hoch, langsam runter
+                if (value > hold || --holdFrames <= 0) { hold = value; holdFrames = 45; }
+            }
+            repaint();
+        }
+
+        void paint (juce::Graphics& g) override
+        {
+            auto all = getLocalBounds().toFloat();
+            auto label = all.removeFromBottom (16.0f);
+            auto bar = all.reduced (3.0f, 2.0f);
+
+            g.setColour (Colours::background);
+            g.fillRoundedRectangle (bar, 3.0f);
+
+            if (kind == Kind::reduction)
+            {
+                const auto prop = juce::jlimit (0.0f, 1.0f, value / 24.0f);
+                g.setColour (juce::Colour (0xffffb74d));
+                g.fillRoundedRectangle (bar.withHeight (bar.getHeight() * prop), 3.0f);
+            }
+            else
+            {
+                const auto toY = [&bar] (float db) { return bar.getBottom() - bar.getHeight() * juce::jlimit (0.0f, 1.0f, (db + 60.0f) / 66.0f); };
+                juce::ColourGradient grad (juce::Colour (0xffff5252), bar.getX(), toY (3.0f),
+                                           juce::Colour (0xff5fd38d), bar.getX(), toY (-30.0f), false);
+                grad.addColour (0.45, juce::Colour (0xffffd54f));
+                g.setGradientFill (grad);
+                g.fillRoundedRectangle (bar.withTop (toY (value)), 3.0f);
+
+                g.setColour (hold > 0.0f ? juce::Colour (0xffff5252) : Colours::text.withAlpha (0.7f));
+                g.fillRect (bar.getX(), toY (hold) - 1.0f, bar.getWidth(), 2.0f);
+
+                g.setColour (Colours::textDim.withAlpha (0.35f));
+                for (auto db : { 0.0f, -12.0f, -24.0f, -48.0f })
+                    g.fillRect (bar.getX(), toY (db), 3.0f, 1.0f);
+            }
+
+            g.setColour (Colours::textDim);
+            g.setFont (juce::Font (juce::FontOptions (9.5f, juce::Font::bold)));
+            g.drawText (kind == Kind::input ? "IN" : kind == Kind::output ? "OUT" : "GR", label, juce::Justification::centred);
+        }
+
+        const Kind kind;
+
+    private:
+        juce::Colour accent;
+        float value = kind == Kind::reduction ? 0.0f : -70.0f, hold = -70.0f;
+        int holdFrames = 0;
+    };
+
+    //==============================================================================
     GenericEditor::GenericEditor (PluginBase& p)
         : juce::AudioProcessorEditor (p),
           proc (p),
@@ -165,8 +234,8 @@ namespace apb
 
         const auto& spec = getSpec();
         title    = spec.getProperty ("name", "Plugin").toString();
-        subtitle = spec.getProperty ("category", proc.isInstrument() ? "Instrument" : "Effekt").toString();
-        version  = "v" + spec.getProperty ("version", "1.0.0").toString();
+        subtitle = spec.getProperty ("category", proc.isInstrument() ? "Instrument" : "Effekt").toString().toUpperCase()
+                   + "   |   v" + spec.getProperty ("version", "1.0.0").toString();
 
         if (auto* params = spec["parameters"].getArray())
             for (auto& ps : *params)
@@ -203,11 +272,46 @@ namespace apb
                 rows.emplace_back (controls.begin() + i, controls.begin() + juce::jmin (n, i + perRow));
         }
 
+        // Pegelanzeigen
+        juce::StringArray meterKinds;
+        if (auto* m = spec["meters"].getArray())
+            for (auto& k : *m) meterKinds.add (k.toString());
+        else if (proc.isInstrument())
+            meterKinds.add ("out");
+        else
+            meterKinds.addArray ({ "in", "out" });
+
+        for (auto& k : meterKinds)
+        {
+            const auto kind = k == "in" ? Meter::Kind::input : k == "gr" ? Meter::Kind::reduction : Meter::Kind::output;
+            if (proc.isInstrument() && kind == Meter::Kind::input)
+                continue;
+            addAndMakeVisible (meters.add (new Meter (kind, lnf.accent)));
+        }
+
+        // Preset-Leiste
+        presetBox.setJustificationType (juce::Justification::centred);
+        presetBox.setTextWhenNothingSelected (proc.getCurrentPresetName());
+        presetBox.onChange = [this] { presetChosen(); };
+        prevButton.onClick = [this] { stepPreset (-1); };
+        nextButton.onClick = [this] { stepPreset (1); };
+        saveButton.setButtonText (tr ("Speichern"));
+        saveButton.onClick = [this] { savePresetDialog(); };
+        for (auto* b : { &prevButton, &nextButton, &saveButton })
+        {
+            b->setColour (juce::TextButton::buttonColourId, Colours::panelLight);
+            b->setColour (juce::TextButton::textColourOffId, Colours::text);
+            addAndMakeVisible (b);
+        }
+        addAndMakeVisible (presetBox);
+        rebuildPresetMenu();
+
         size_t maxCols = 3;
         for (auto& r : rows)
             maxCols = juce::jmax (maxCols, r.size());
 
-        int width  = juce::jmax (380, (int) maxCols * cellW + 2 * margin);
+        const int metersTotal = meters.isEmpty() ? 0 : meters.size() * meterW + 16;
+        int width  = juce::jmax (560, (int) maxCols * cellW + 2 * margin + metersTotal);
         int height = headerH + (int) juce::jmax ((size_t) 1, rows.size()) * cellH + footerH + 10;
 
         if (auto* padSpecs = spec["pads"].getArray(); proc.isInstrument() && padSpecs != nullptr && ! padSpecs->isEmpty())
@@ -222,22 +326,133 @@ namespace apb
         else if (proc.isInstrument())
         {
             keyboard = std::make_unique<juce::MidiKeyboardComponent> (proc.keyboardState, juce::MidiKeyboardComponent::horizontalKeyboard);
-            keyboard->setAvailableRange (36, 96);
+            keyboard->setAvailableRange (24, 96);
             keyboard->setOctaveForMiddleC (4);
             keyboard->setColour (juce::MidiKeyboardComponent::keyDownOverlayColourId, lnf.accent.withAlpha (0.7f));
             keyboard->setColour (juce::MidiKeyboardComponent::mouseOverKeyOverlayColourId, lnf.accent.withAlpha (0.25f));
             addAndMakeVisible (*keyboard);
             height += keyboardH + 10;
-            width = juce::jmax (width, 560);
+            width = juce::jmax (width, 600);
         }
 
         setSize (width, height);
+        startTimerHz (30);
     }
 
     GenericEditor::~GenericEditor()
     {
+        stopTimer();
         controls.clear();
         setLookAndFeel (nullptr);
+    }
+
+    //==============================================================================
+    void GenericEditor::timerCallback()
+    {
+        const auto in = proc.takeInputPeak(), out = proc.takeOutputPeak(), gr = proc.getGainReduction();
+        for (auto* m : meters)
+            m->setValue (m->kind == Meter::Kind::input ? in : m->kind == Meter::Kind::output ? out : gr);
+
+        // Preset-Anzeige nachfuehren (z.B. wenn der Host das Programm wechselt)
+        if (presetBox.getText() != proc.getCurrentPresetName() && ! presetBox.isPopupActive())
+            presetBox.setText (proc.getCurrentPresetName(), juce::dontSendNotification);
+    }
+
+    void GenericEditor::rebuildPresetMenu()
+    {
+        presetBox.clear (juce::dontSendNotification);
+        const auto& factory = proc.getFactoryPresets();
+
+        if (! factory.isEmpty())
+            presetBox.addSectionHeading (tr ("Werks-Presets"));
+        for (int i = 0; i < factory.size(); ++i)
+            presetBox.addItem (factory[i].name, i + 1);
+
+        userPresetFiles = proc.getUserPresets();
+        if (! userPresetFiles.isEmpty())
+        {
+            presetBox.addSeparator();
+            presetBox.addSectionHeading (tr ("Eigene Presets"));
+            for (int i = 0; i < userPresetFiles.size(); ++i)
+                presetBox.addItem (userPresetFiles[i].getFileNameWithoutExtension(), 1000 + i);
+        }
+
+        presetBox.setText (proc.getCurrentPresetName(), juce::dontSendNotification);
+        prevButton.setEnabled (factory.size() + userPresetFiles.size() > 1);
+        nextButton.setEnabled (factory.size() + userPresetFiles.size() > 1);
+    }
+
+    void GenericEditor::presetChosen()
+    {
+        const auto id = presetBox.getSelectedId();
+        if (id <= 0)
+            return;
+
+        if (id >= 1000)
+        {
+            const auto idx = id - 1000;
+            if (juce::isPositiveAndBelow (idx, userPresetFiles.size()))
+                proc.loadUserPreset (userPresetFiles[idx]);
+        }
+        else
+        {
+            proc.setCurrentProgram (id - 1);
+            proc.updateHostDisplay (juce::AudioProcessor::ChangeDetails().withProgramChanged (true));
+        }
+        presetBox.setText (proc.getCurrentPresetName(), juce::dontSendNotification);
+    }
+
+    void GenericEditor::stepPreset (int delta)
+    {
+        juce::Array<int> ids;
+        for (int i = 0; i < proc.getFactoryPresets().size(); ++i) ids.add (i + 1);
+        for (int i = 0; i < userPresetFiles.size(); ++i)          ids.add (1000 + i);
+        if (ids.isEmpty())
+            return;
+
+        // Position des aktuellen Presets ueber den Namen finden
+        int pos = -1;
+        for (int i = 0; i < ids.size(); ++i)
+            if (presetBox.getItemText (presetBox.indexOfItemId (ids[i])) == proc.getCurrentPresetName())
+                pos = i;
+
+        if (pos < 0) // noch kein Preset gewaehlt: > startet beim ersten, < beim letzten
+            pos = delta > 0 ? 0 : ids.size() - 1;
+        else
+            pos = (pos + delta + ids.size()) % ids.size();
+        presetBox.setSelectedId (ids[pos], juce::sendNotificationSync);
+    }
+
+    void GenericEditor::savePresetDialog()
+    {
+        auto* w = new juce::AlertWindow (tr ("Preset speichern"), tr ("Name für das Preset:"), juce::MessageBoxIconType::NoIcon, this);
+        w->addTextEditor ("name", proc.getCurrentPresetName());
+        w->addButton (tr ("Speichern"), 1, juce::KeyPress (juce::KeyPress::returnKey));
+        w->addButton (tr ("Abbrechen"), 0, juce::KeyPress (juce::KeyPress::escapeKey));
+
+        juce::Component::SafePointer<GenericEditor> safe (this);
+        w->enterModalState (true, juce::ModalCallbackFunction::create ([safe, w] (int result)
+        {
+            if (result != 1 || safe == nullptr)
+                return;
+
+            const auto name = w->getTextEditorContents ("name");
+            const auto res = safe->proc.saveUserPreset (name);
+            if (res.failed())
+                juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Preset speichern"), res.getErrorMessage());
+            safe->rebuildPresetMenu();
+        }), true);
+    }
+
+    //==============================================================================
+    juce::Rectangle<int> GenericEditor::controlsArea() const
+    {
+        auto area = getLocalBounds().withTrimmedTop (headerH).withTrimmedBottom (footerH).reduced (margin, 0);
+        if (keyboard != nullptr)
+            area.removeFromBottom (keyboardH + 10);
+        if (! pads.isEmpty())
+            area.removeFromBottom (((pads.size() + padsPerRow - 1) / padsPerRow) * padH + 10);
+        return area;
     }
 
     void GenericEditor::paint (juce::Graphics& g)
@@ -252,52 +467,66 @@ namespace apb
         g.fillRect (header);
 
         g.setColour (lnf.accent);
-        g.fillRoundedRectangle ((float) margin, 22.0f, 5.0f, 36.0f, 2.5f);
+        g.fillRoundedRectangle ((float) margin, 22.0f, 5.0f, 38.0f, 2.5f);
 
+        const int titleW = getWidth() - 2 * margin - presetBarW - 30;
         g.setColour (Colours::text);
         g.setFont (juce::Font (juce::FontOptions (26.0f, juce::Font::bold)));
-        g.drawText (title, margin + 16, 16, getWidth() - 2 * margin - 100, 30, juce::Justification::centredLeft);
+        g.drawFittedText (title, margin + 16, 16, titleW, 30, juce::Justification::centredLeft, 1, 0.8f);
 
         g.setColour (Colours::textDim);
-        g.setFont (juce::Font (juce::FontOptions (13.0f)));
-        g.drawText (subtitle.toUpperCase(), margin + 17, 44, getWidth() - 2 * margin - 100, 18, juce::Justification::centredLeft);
-        g.drawText (version, getWidth() - margin - 90, 16, 90, 30, juce::Justification::centredRight);
+        g.setFont (juce::Font (juce::FontOptions (12.0f)));
+        g.drawText (subtitle, margin + 17, 46, titleW, 18, juce::Justification::centredLeft);
 
         // Panel hinter den Reglern
-        auto panel = getLocalBounds().withTrimmedTop (headerH).withTrimmedBottom (footerH)
-                         .reduced (margin - 8, 0).toFloat();
-        if (keyboard != nullptr)
-            panel = panel.withTrimmedBottom ((float) keyboardH + 10.0f);
-        if (! pads.isEmpty())
-            panel = panel.withTrimmedBottom ((float) (((pads.size() + padsPerRow - 1) / padsPerRow) * padH + 10));
         g.setColour (Colours::panel);
-        g.fillRoundedRectangle (panel, 12.0f);
+        g.fillRoundedRectangle (controlsArea().expanded (8, 0).toFloat(), 12.0f);
 
         // Fusszeile
         g.setColour (Colours::textDim.withAlpha (0.6f));
         g.setFont (juce::Font (juce::FontOptions (11.0f)));
-        g.drawText ("AudioPlugins  |  Doppelklick = Standardwert", getLocalBounds().removeFromBottom (footerH),
-                    juce::Justification::centred);
+        juce::String footer = "AudioPlugins  |  Doppelklick = Standardwert";
+        if (proc.hasSidechainBus())
+            footer << tr ("  |  Sidechain-Eingang verfügbar");
+        g.drawText (footer, getLocalBounds().removeFromBottom (footerH), juce::Justification::centred);
     }
 
     void GenericEditor::resized()
     {
-        auto area = getLocalBounds().withTrimmedTop (headerH).withTrimmedBottom (footerH).reduced (margin, 0);
+        // Preset-Leiste oben rechts
+        auto bar = juce::Rectangle<int> (getWidth() - margin - presetBarW, 26, presetBarW, 28);
+        saveButton.setBounds (bar.removeFromRight (88));
+        bar.removeFromRight (8);
+        nextButton.setBounds (bar.removeFromRight (28));
+        bar.removeFromRight (4);
+        prevButton.setBounds (bar.removeFromLeft (28));
+        bar.removeFromLeft (4);
+        presetBox.setBounds (bar);
 
+        auto full = getLocalBounds().withTrimmedTop (headerH).withTrimmedBottom (footerH).reduced (margin, 0);
         if (keyboard != nullptr)
         {
-            keyboard->setBounds (area.removeFromBottom (keyboardH));
-            area.removeFromBottom (10);
+            keyboard->setBounds (full.removeFromBottom (keyboardH));
+            full.removeFromBottom (10);
         }
 
         if (! pads.isEmpty())
         {
             const int padRows = (pads.size() + padsPerRow - 1) / padsPerRow;
-            auto padArea = area.removeFromBottom (padRows * padH);
-            area.removeFromBottom (10);
+            auto padArea = full.removeFromBottom (padRows * padH);
+            full.removeFromBottom (10);
             const int padW = padArea.getWidth() / padsPerRow;
             for (int i = 0; i < pads.size(); ++i)
                 pads[i]->setBounds (padArea.getX() + (i % padsPerRow) * padW, padArea.getY() + (i / padsPerRow) * padH, padW, padH);
+        }
+
+        auto area = full;
+        if (! meters.isEmpty())
+        {
+            auto meterArea = area.removeFromRight (meters.size() * meterW).reduced (0, 12);
+            area.removeFromRight (16);
+            for (auto* m : meters)
+                m->setBounds (meterArea.removeFromLeft (meterW));
         }
 
         const int rowH = rows.empty() ? cellH : area.getHeight() / (int) rows.size();

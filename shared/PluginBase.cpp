@@ -6,7 +6,13 @@ namespace apb
 {
     const juce::var& getSpec()
     {
-        static const juce::var spec = juce::JSON::parse (juce::String::fromUTF8 (generated::pluginSpecJson));
+        static const juce::var spec = []
+        {
+            juce::MemoryOutputStream json;
+            for (auto* part = generated::pluginSpecParts; *part != nullptr; ++part)
+                json << *part;
+            return juce::JSON::parse (json.toUTF8());
+        }();
         return spec;
     }
 
@@ -15,6 +21,25 @@ namespace apb
         bool specIsInstrument()
         {
             return getSpec().getProperty ("type", "effect").toString() == "instrument";
+        }
+
+        bool specHasSidechain()
+        {
+            return (bool) getSpec().getProperty ("sidechain", false) && ! specIsInstrument();
+        }
+
+        float peakOf (const juce::AudioBuffer<float>& b, int numChannels)
+        {
+            float peak = 0.0f;
+            for (int ch = 0; ch < juce::jmin (numChannels, b.getNumChannels()); ++ch)
+                peak = juce::jmax (peak, b.getMagnitude (ch, 0, b.getNumSamples()));
+            return peak;
+        }
+
+        void storeMax (std::atomic<float>& a, float v)
+        {
+            if (v > a.load (std::memory_order_relaxed))
+                a.store (v, std::memory_order_relaxed);
         }
 
         juce::String formatValue (float value, float range, const juce::String& unit)
@@ -92,19 +117,32 @@ namespace apb
         if (specIsInstrument())
             return BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true);
 
-        return BusesProperties()
+        auto buses = BusesProperties()
             .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
             .withOutput ("Output", juce::AudioChannelSet::stereo(), true);
+
+        if (specHasSidechain())
+            buses = buses.withInput ("Sidechain", juce::AudioChannelSet::stereo(), false);
+
+        return buses;
     }
 
     PluginBase::PluginBase()
         : juce::AudioProcessor (makeBuses()),
           apvts (*this, nullptr, "PARAMETERS", createLayout()),
-          instrument (specIsInstrument())
+          instrument (specIsInstrument()),
+          sidechainBus (specHasSidechain())
     {
         for (auto* p : getParameters())
             if (auto* withId = dynamic_cast<juce::AudioProcessorParameterWithID*> (p))
                 paramCache[withId->paramID.toStdString()] = apvts.getRawParameterValue (withId->paramID);
+
+        if (auto* presets = getSpec()["presets"].getArray())
+            for (auto& pr : *presets)
+                factoryPresets.add ({ pr.getProperty ("name", "Preset").toString(), pr["values"] });
+
+        // Frisch geladen gelten die Standardwerte, noch kein Preset
+        currentPresetName = tr ("Standard");
     }
 
     std::atomic<float>* PluginBase::raw (const juce::String& id) const
@@ -131,6 +169,23 @@ namespace apb
         return 120.0;
     }
 
+    std::optional<double> PluginBase::getHostPpq() const
+    {
+        if (auto* ph = getPlayHead())
+            if (auto pos = ph->getPosition())
+                if (auto ppq = pos->getPpqPosition())
+                    return *ppq;
+        return std::nullopt;
+    }
+
+    bool PluginBase::isHostPlaying() const
+    {
+        if (auto* ph = getPlayHead())
+            if (auto pos = ph->getPosition())
+                return pos->getIsPlaying();
+        return false;
+    }
+
     const juce::String PluginBase::getName() const
     {
         return getSpec().getProperty ("name", JucePlugin_Name).toString();
@@ -155,6 +210,13 @@ namespace apb
         if (! instrument && layouts.getMainInputChannelSet() != out)
             return false;
 
+        if (sidechainBus && layouts.inputBuses.size() > 1)
+        {
+            const auto sc = layouts.getChannelSet (true, 1);
+            if (! sc.isDisabled() && sc != juce::AudioChannelSet::mono() && sc != juce::AudioChannelSet::stereo())
+                return false;
+        }
+
         return true;
     }
 
@@ -162,16 +224,35 @@ namespace apb
     {
         juce::ScopedNoDenormals noDenormals;
 
-        for (auto ch = getTotalNumInputChannels(); ch < getTotalNumOutputChannels(); ++ch)
-            buffer.clear (ch, 0, buffer.getNumSamples());
+        auto main = getBusBuffer (buffer, false, 0);
+
+        // Sidechain (zweiter Eingangsbus), falls aktiv
+        juce::AudioBuffer<float> sidechain;
+        currentSidechain = nullptr;
+        if (sidechainBus && getBusCount (true) > 1)
+            if (auto* bus = getBus (true, 1); bus != nullptr && bus->isEnabled() && bus->getNumberOfChannels() > 0)
+            {
+                sidechain = getBusBuffer (buffer, true, 1);
+                currentSidechain = &sidechain;
+            }
 
         if (instrument)
         {
-            buffer.clear();
-            keyboardState.processNextMidiBuffer (midi, 0, buffer.getNumSamples(), true);
+            main.clear();
+            keyboardState.processNextMidiBuffer (midi, 0, main.getNumSamples(), true);
+        }
+        else
+        {
+            const auto mainIn = getBus (true, 0) != nullptr ? getBus (true, 0)->getNumberOfChannels() : 0;
+            for (auto ch = mainIn; ch < main.getNumChannels(); ++ch)
+                main.clear (ch, 0, main.getNumSamples());
+            storeMax (inputPeak, peakOf (main, mainIn));
         }
 
-        process (buffer, midi);
+        process (main, midi);
+
+        storeMax (outputPeak, peakOf (main, main.getNumChannels()));
+        currentSidechain = nullptr;
     }
 
     juce::AudioProcessorEditor* PluginBase::createEditor()
@@ -179,9 +260,111 @@ namespace apb
         return new GenericEditor (*this);
     }
 
+    //==============================================================================
+    void PluginBase::applyPresetValues (const juce::var& values)
+    {
+        for (auto* p : getParameters())
+        {
+            auto* withId = dynamic_cast<juce::RangedAudioParameter*> (p);
+            if (withId == nullptr)
+                continue;
+
+            const auto id = withId->paramID;
+            if (values.hasProperty (id))
+            {
+                const auto v = values[juce::Identifier (id)];
+                const auto real = v.isBool() ? ((bool) v ? 1.0f : 0.0f) : (float) (double) v;
+                withId->setValueNotifyingHost (withId->convertTo0to1 (real));
+            }
+            else
+            {
+                withId->setValueNotifyingHost (withId->getDefaultValue());
+            }
+        }
+    }
+
+    juce::var PluginBase::captureValues() const
+    {
+        auto* obj = new juce::DynamicObject();
+        for (auto* p : getParameters())
+            if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (p))
+                obj->setProperty (r->paramID, r->convertFrom0to1 (r->getValue()));
+        return juce::var (obj);
+    }
+
+    int PluginBase::getNumPrograms()
+    {
+        return juce::jmax (1, factoryPresets.size());
+    }
+
+    const juce::String PluginBase::getProgramName (int index)
+    {
+        return juce::isPositiveAndBelow (index, factoryPresets.size()) ? factoryPresets[index].name : tr ("Standard");
+    }
+
+    void PluginBase::setCurrentProgram (int index)
+    {
+        if (! juce::isPositiveAndBelow (index, factoryPresets.size()))
+            return;
+        currentProgram = index;
+        currentPresetName = factoryPresets[index].name;
+        applyPresetValues (factoryPresets[index].values);
+    }
+
+    juce::File PluginBase::getUserPresetFolder()
+    {
+       #if JUCE_MAC
+        auto base = juce::File ("~/Library/Application Support/AudioPlugins");
+       #else
+        auto base = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("AudioPlugins");
+       #endif
+        return base.getChildFile ("Presets").getChildFile (getSpec()["id"].toString());
+    }
+
+    juce::Array<juce::File> PluginBase::getUserPresets() const
+    {
+        auto files = getUserPresetFolder().findChildFiles (juce::File::findFiles, false, "*.json");
+        files.sort();
+        return files;
+    }
+
+    juce::Result PluginBase::saveUserPreset (const juce::String& name)
+    {
+        const auto clean = juce::File::createLegalFileName (name.trim());
+        if (clean.isEmpty())
+            return juce::Result::fail (tr ("Bitte einen Namen eingeben"));
+
+        auto folder = getUserPresetFolder();
+        if (! folder.createDirectory())
+            return juce::Result::fail (tr ("Ordner konnte nicht angelegt werden: ") + folder.getFullPathName());
+
+        auto* obj = new juce::DynamicObject();
+        obj->setProperty ("name", name.trim());
+        obj->setProperty ("plugin", getSpec()["id"]);
+        obj->setProperty ("values", captureValues());
+
+        if (! folder.getChildFile (clean + ".json").replaceWithText (juce::JSON::toString (juce::var (obj))))
+            return juce::Result::fail (tr ("Preset konnte nicht gespeichert werden"));
+
+        currentPresetName = name.trim();
+        return juce::Result::ok();
+    }
+
+    bool PluginBase::loadUserPreset (const juce::File& file)
+    {
+        const auto v = juce::JSON::parse (file);
+        if (! v["values"].isObject())
+            return false;
+        applyPresetValues (v["values"]);
+        currentPresetName = v.getProperty ("name", file.getFileNameWithoutExtension()).toString();
+        return true;
+    }
+
+    //==============================================================================
     void PluginBase::getStateInformation (juce::MemoryBlock& destData)
     {
         auto state = apvts.copyState();
+        state.setProperty ("presetName", currentPresetName, nullptr);
         if (auto xml = state.createXml())
             copyXmlToBinary (*xml, destData);
     }
@@ -190,6 +373,10 @@ namespace apb
     {
         if (auto xml = getXmlFromBinary (data, sizeInBytes))
             if (xml->hasTagName (apvts.state.getType()))
-                apvts.replaceState (juce::ValueTree::fromXml (*xml));
+            {
+                auto tree = juce::ValueTree::fromXml (*xml);
+                currentPresetName = tree.getProperty ("presetName", currentPresetName).toString();
+                apvts.replaceState (tree);
+            }
     }
 }

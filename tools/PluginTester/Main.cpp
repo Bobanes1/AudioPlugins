@@ -2,6 +2,7 @@
 //  - laesst sich das Plugin laden, hat es Parameter und einen Editor?
 //  - erzeugt es Audio (Instrument per MIDI-Note, Effekt per Testsignal)?
 //  - bleiben alle Samples endlich (keine NaN/Inf), auch bei zufaelligen Parametern?
+//  - klingen alle Presets (nicht stumm, nicht zu laut)? Sidechain-Bus bekommt einen Kick-Puls.
 //
 // Aufruf:  PluginTester "<pfad>/Plugin.vst3" [weitere ...]
 //
@@ -34,6 +35,57 @@ namespace
         return s;
     }
 
+    // Erzeugt einen Block Testmaterial: MIDI fuer Instrumente, Sinus+Rauschen fuer Effekte,
+    // Kick-Puls auf dem Sidechain-Bus (Kanaele 2/3), falls vorhanden.
+    void fillBlock (juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi, int block, bool synth,
+                    int numMainIn, int numScIn, double sr, juce::Random& rng)
+    {
+        const int bs = buf.getNumSamples();
+        midi.clear();
+        buf.clear();
+
+        if (synth)
+        {
+            if (block == 0)   { midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+                                midi.addEvent (juce::MidiMessage::noteOn (1, 64, (juce::uint8) 90), 10); }
+            // kleiner GM-Drum-Groove (Kick, Snare, Hi-Hats, Tom, Crash) fuer Drum-Instrumente
+            if (block % 20 == 0)  midi.addEvent (juce::MidiMessage::noteOn (10, block % 40 == 0 ? 36 : 38, (juce::uint8) 110), 0);
+            if (block % 10 == 5)  midi.addEvent (juce::MidiMessage::noteOn (10, block % 80 == 75 ? 46 : 42, (juce::uint8) 80), 0);
+            if (block == 120)     midi.addEvent (juce::MidiMessage::noteOn (10, 45, (juce::uint8) 100), 0);
+            if (block == 160)     midi.addEvent (juce::MidiMessage::noteOn (10, 49, (juce::uint8) 120), 0);
+            if (block == 200) { midi.addEvent (juce::MidiMessage::noteOff (1, 60), 0);
+                                midi.addEvent (juce::MidiMessage::noteOff (1, 64), 0); }
+            return;
+        }
+
+        if (block >= 300)
+            return;
+
+        for (int i = 0; i < bs; ++i)
+        {
+            const auto n = block * bs + i;
+            const auto t = (double) n / sr;
+            const auto main = 0.3f * (float) std::sin (juce::MathConstants<double>::twoPi * 220.0 * t);
+            for (int ch = 0; ch < numMainIn; ++ch)
+                buf.setSample (ch, i, main + 0.05f * (rng.nextFloat() * 2.0f - 1.0f));
+
+            // Kick auf jeder Viertel bei 120 BPM: abklingender 55-Hz-Sinus
+            const auto tk = (double) (n % (int) (sr * 0.5)) / sr;
+            const auto kick = 0.8f * (float) (std::exp (-tk * 18.0) * std::sin (juce::MathConstants<double>::twoPi * 55.0 * tk));
+            for (int ch = 0; ch < numScIn; ++ch)
+                buf.setSample (numMainIn + ch, i, kick);
+        }
+    }
+
+    // Vom Host erzeugte Parameter (Bypass, Program, MIDI-CC) nicht zufaellig setzen:
+    // Bypass "an" wuerde Instrumente stumm schalten.
+    bool isRandomisable (juce::AudioPluginInstance& inst, juce::AudioProcessorParameter& p)
+    {
+        const auto name = p.getName (64);
+        return &p != inst.getBypassParameter() && name != "Bypass" && name != "Program"
+                && ! name.startsWith ("MIDI CC");
+    }
+
     bool testPlugin (juce::AudioPluginFormatManager& fm, const juce::String& path)
     {
         constexpr double sr = 48000.0;
@@ -58,62 +110,49 @@ namespace
         }
 
         const bool synth = descs[0]->isInstrument;
-        inst->enableAllBuses();
-        inst->setPlayConfigDetails (synth ? 0 : 2, 2, sr, bs);
+        inst->enableAllBuses(); // aktiviert auch einen optionalen Sidechain-Bus
+        const int numMainIn = inst->getBusCount (true) > 0 ? inst->getChannelCountOfBus (true, 0) : 0;
+        const int numScIn   = inst->getBusCount (true) > 1 ? inst->getChannelCountOfBus (true, 1) : 0;
+        const int numIn  = inst->getTotalNumInputChannels();
+        const int numOut = inst->getTotalNumOutputChannels();
+        inst->setRateAndBufferSizeDetails (sr, bs);
         inst->prepareToPlay (sr, bs);
 
         const auto& params = inst->getParameters();
-        juce::AudioBuffer<float> buf (2, bs);
+        juce::AudioBuffer<float> buf (juce::jmax (2, numIn, numOut), bs);
+        juce::MidiBuffer midi;
         juce::Random rng (42);
-        Stats total; double rmsSum = 0.0; int blocks = 0;
+
+        // Misst nur die Ausgangskanaele
+        auto measure = [&] (Stats& st, double& rmsSum, int& blocks)
+        {
+            juce::AudioBuffer<float> out (buf.getArrayOfWritePointers(), numOut, bs);
+            auto s = analyse (out);
+            st.finite &= s.finite;
+            st.peak = juce::jmax (st.peak, s.peak);
+            rmsSum += s.rms; ++blocks;
+        };
 
         // optional: ersten Durchlauf als WAV speichern (Umgebungsvariable APB_RENDER_DIR)
         juce::AudioBuffer<float> recording (2, 400 * bs);
         const auto renderDir = juce::SystemStats::getEnvironmentVariable ("APB_RENDER_DIR", {});
-        bool ok = true;
 
+        Stats total; double rmsSum = 0.0; int blocks = 0;
         for (int pass = 0; pass < 2; ++pass)
         {
             if (pass == 1) // zweiter Durchlauf mit zufaelligen Parametern
                 for (auto* p : params)
-                    p->setValueNotifyingHost (rng.nextFloat());
+                    if (isRandomisable (*inst, *p))
+                        p->setValueNotifyingHost (rng.nextFloat());
 
             for (int block = 0; block < 400; ++block)
             {
-                juce::MidiBuffer midi;
-                buf.clear();
-
-                if (synth)
-                {
-                    if (block == 0)   { midi.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
-                                        midi.addEvent (juce::MidiMessage::noteOn (1, 64, (juce::uint8) 90), 10); }
-                    // kleiner GM-Drum-Groove (Kick, Snare, Hi-Hats, Tom, Crash) fuer Drum-Instrumente
-                    if (block % 20 == 0)  midi.addEvent (juce::MidiMessage::noteOn (10, block % 40 == 0 ? 36 : 38, (juce::uint8) 110), 0);
-                    if (block % 10 == 5)  midi.addEvent (juce::MidiMessage::noteOn (10, block % 80 == 75 ? 46 : 42, (juce::uint8) 80), 0);
-                    if (block == 120)     midi.addEvent (juce::MidiMessage::noteOn (10, 45, (juce::uint8) 100), 0);
-                    if (block == 160)     midi.addEvent (juce::MidiMessage::noteOn (10, 49, (juce::uint8) 120), 0);
-                    if (block == 200) { midi.addEvent (juce::MidiMessage::noteOff (1, 60), 0);
-                                        midi.addEvent (juce::MidiMessage::noteOff (1, 64), 0); }
-                }
-                else if (block < 300)
-                {
-                    for (int ch = 0; ch < 2; ++ch)
-                        for (int i = 0; i < bs; ++i)
-                        {
-                            const auto t = (double) (block * bs + i) / sr;
-                            buf.setSample (ch, i, 0.3f * (float) std::sin (juce::MathConstants<double>::twoPi * 220.0 * t)
-                                                  + 0.05f * (rng.nextFloat() * 2.0f - 1.0f));
-                        }
-                }
-
+                fillBlock (buf, midi, block, synth, numMainIn, numScIn, sr, rng);
                 inst->processBlock (buf, midi);
                 if (pass == 0)
                     for (int ch = 0; ch < 2; ++ch)
-                        recording.copyFrom (ch, block * bs, buf, ch, 0, bs);
-                auto s = analyse (buf);
-                total.finite &= s.finite;
-                total.peak = juce::jmax (total.peak, s.peak);
-                rmsSum += s.rms; ++blocks;
+                        recording.copyFrom (ch, block * bs, buf, juce::jmin (ch, numOut - 1), 0, bs);
+                measure (total, rmsSum, blocks);
             }
         }
 
@@ -132,7 +171,28 @@ namespace
         total.rms = rmsSum / juce::jmax (1, blocks);
         const bool silent = total.rms < 1.0e-5;
         const bool hot = total.peak > 8.0f;
-        ok = total.finite && ! silent && ! hot && params.size() > 0 && inst->hasEditor();
+        bool ok = total.finite && ! silent && ! hot && params.size() > 0 && inst->hasEditor();
+
+        // Alle Presets durchspielen
+        juce::StringArray badPresets;
+        const int numPresets = inst->getNumPrograms() > 1 ? inst->getNumPrograms() : 0;
+        for (int prog = 0; prog < numPresets; ++prog)
+        {
+            inst->setCurrentProgram (prog);
+            inst->reset();
+            Stats ps; double prms = 0.0; int pblocks = 0;
+            for (int block = 0; block < 250; ++block)
+            {
+                fillBlock (buf, midi, block, synth, numMainIn, numScIn, sr, rng);
+                inst->processBlock (buf, midi);
+                measure (ps, prms, pblocks);
+            }
+            ps.rms = prms / juce::jmax (1, pblocks);
+            if (! ps.finite || ps.rms < 1.0e-5 || ps.peak > 8.0f)
+                badPresets.add (inst->getProgramName (prog) + " (Peak " + juce::String (ps.peak, 2)
+                                + (ps.finite ? "" : ", NaN") + ")");
+        }
+        ok &= badPresets.isEmpty();
 
         // Zustand speichern + wiederherstellen
         juce::MemoryBlock state;
@@ -142,6 +202,8 @@ namespace
         std::cout << (ok ? "OK    " : "FAIL  ") << inst->getName()
                   << "  [" << (synth ? "Instrument" : "Effekt") << "]"
                   << "  Parameter: " << params.size()
+                  << "  Presets: " << numPresets
+                  << (numScIn > 0 ? "  Sidechain: " + juce::String (numScIn) + "ch" : juce::String())
                   << "  Latenz: " << inst->getLatencySamples()
                   << "  RMS: " << juce::String (juce::Decibels::gainToDecibels ((float) total.rms), 1) << " dBFS"
                   << "  Peak: " << juce::String (total.peak, 3)
@@ -149,6 +211,8 @@ namespace
                   << (silent ? "  STUMM!" : "")
                   << (hot ? "  ZU LAUT!" : "")
                   << "  State: " << (int) state.getSize() << " Bytes\n";
+        for (auto& b : badPresets)
+            std::cout << "      Preset fehlerhaft: " << b << "\n";
 
         inst->releaseResources();
 

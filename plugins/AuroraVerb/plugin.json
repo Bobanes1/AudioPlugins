@@ -5,7 +5,7 @@
   "type": "effect",
   "category": "Reverb",
   "vst3Categories": ["Fx", "Reverb"],
-  "version": "1.0.0",
+  "version": "1.1.0",
   "color": "#5ce1c6",
   "tailSeconds": 30,
   "description": "Üppiger algorithmischer Hall mit 8-fachem Feedback-Delay-Netzwerk und Chorus-Modulation. Vier Modi von engem Raum über Hall und Plate bis zur endlosen Klangwolke – für Vocals, Synth-Flächen, Gitarren und Drums.",
@@ -15,17 +15,24 @@
     ["damping", "lowcut", "moddepth", "modrate", "width", "output"]
   ],
   "parameters": [
-    { "id": "mode",      "name": "Mode",      "type": "choice", "choices": ["Room", "Hall", "Plate", "Nebula"], "default": 1, "description": "Charakter des Halls: Raum, Konzertsaal, Hallplatte oder schwebende Klangwolke" },
-    { "id": "predelay",  "name": "Pre-Delay", "type": "float", "min": 0,   "max": 500,   "default": 20,   "unit": "ms", "centre": 80,  "description": "Verzögerung bevor der Hall einsetzt – hält Gesang und Drums klarer" },
-    { "id": "size",      "name": "Size",      "type": "float", "min": 0,   "max": 100,   "default": 60,   "unit": "%",  "description": "Größe des virtuellen Raums" },
-    { "id": "decay",     "name": "Decay",     "type": "float", "min": 0.2, "max": 30,    "default": 3.5,  "unit": "s",  "centre": 3,   "description": "Nachhallzeit (RT60)" },
-    { "id": "diffusion", "name": "Diffusion", "type": "float", "min": 0,   "max": 100,   "default": 75,   "unit": "%",  "description": "Dichte der Reflexionen – wenig = hörbare Echos, viel = weicher Teppich" },
-    { "id": "mix",       "name": "Mix",       "type": "float", "min": 0,   "max": 100,   "default": 30,   "unit": "%",  "description": "Anteil des Halls (für Send-Effekte auf 100 % stellen)" },
-    { "id": "damping",   "name": "High Cut",  "type": "float", "min": 1000, "max": 20000, "default": 7000, "unit": "Hz", "centre": 6000, "description": "Höhendämpfung – dunkler, natürlicher Hall" },
-    { "id": "lowcut",    "name": "Low Cut",   "type": "float", "min": 20,  "max": 1000,  "default": 120,  "unit": "Hz", "centre": 150, "description": "Entfernt Bässe aus dem Hall gegen Matsch im Mix" },
-    { "id": "moddepth",  "name": "Mod Depth", "type": "float", "min": 0,   "max": 100,   "default": 35,   "unit": "%",  "description": "Stärke der Chorus-Modulation im Hall" },
-    { "id": "modrate",   "name": "Mod Rate",  "type": "float", "min": 0.05, "max": 5,    "default": 0.6,  "unit": "Hz", "centre": 0.8, "description": "Geschwindigkeit der Modulation" },
-    { "id": "width",     "name": "Width",     "type": "float", "min": 0,   "max": 100,   "default": 100,  "unit": "%",  "description": "Stereobreite des Halls" },
-    { "id": "output",    "name": "Output",    "type": "float", "min": -24, "max": 12,    "default": 0,    "unit": "dB", "description": "Ausgangslautstärke" }
+    {"id": "mode", "name": "Mode", "type": "choice", "choices": ["Room", "Hall", "Plate", "Nebula"], "default": 1, "description": "Charakter des Halls: Raum, Konzertsaal, Hallplatte oder schwebende Klangwolke"},
+    {"id": "predelay", "name": "Pre-Delay", "type": "float", "min": 0, "max": 500, "default": 20, "unit": "ms", "centre": 80, "description": "Verzögerung bevor der Hall einsetzt – hält Gesang und Drums klarer"},
+    {"id": "size", "name": "Size", "type": "float", "min": 0, "max": 100, "default": 60, "unit": "%", "description": "Größe des virtuellen Raums"},
+    {"id": "decay", "name": "Decay", "type": "float", "min": 0.2, "max": 30, "default": 3.5, "unit": "s", "centre": 3, "description": "Nachhallzeit (RT60)"},
+    {"id": "diffusion", "name": "Diffusion", "type": "float", "min": 0, "max": 100, "default": 75, "unit": "%", "description": "Dichte der Reflexionen – wenig = hörbare Echos, viel = weicher Teppich"},
+    {"id": "mix", "name": "Mix", "type": "float", "min": 0, "max": 100, "default": 30, "unit": "%", "description": "Anteil des Halls (für Send-Effekte auf 100 % stellen)"},
+    {"id": "damping", "name": "High Cut", "type": "float", "min": 1000, "max": 20000, "default": 7000, "unit": "Hz", "centre": 6000, "description": "Höhendämpfung – dunkler, natürlicher Hall"},
+    {"id": "lowcut", "name": "Low Cut", "type": "float", "min": 20, "max": 1000, "default": 120, "unit": "Hz", "centre": 150, "description": "Entfernt Bässe aus dem Hall gegen Matsch im Mix"},
+    {"id": "moddepth", "name": "Mod Depth", "type": "float", "min": 0, "max": 100, "default": 35, "unit": "%", "description": "Stärke der Chorus-Modulation im Hall"},
+    {"id": "modrate", "name": "Mod Rate", "type": "float", "min": 0.05, "max": 5, "default": 0.6, "unit": "Hz", "centre": 0.8, "description": "Geschwindigkeit der Modulation"},
+    {"id": "width", "name": "Width", "type": "float", "min": 0, "max": 100, "default": 100, "unit": "%", "description": "Stereobreite des Halls"},
+    {"id": "output", "name": "Output", "type": "float", "min": -24, "max": 12, "default": 0, "unit": "dB", "description": "Ausgangslautstärke"}
+  ],
+  "presets": [
+    {"name": "Vocal Plate", "values": {"mode": 2, "predelay": 40, "size": 45, "decay": 1.8, "diffusion": 85, "damping": 8000, "lowcut": 180, "moddepth": 25, "modrate": 0.7, "mix": 22}},
+    {"name": "Drum Room", "values": {"mode": 0, "predelay": 5, "size": 35, "decay": 0.8, "diffusion": 80, "damping": 6500, "lowcut": 150, "moddepth": 10, "mix": 20}},
+    {"name": "Konzertsaal", "values": {"mode": 1, "predelay": 25, "size": 70, "decay": 3.2, "diffusion": 75, "damping": 6000, "lowcut": 100, "moddepth": 30, "mix": 28}},
+    {"name": "Nebula Pad", "values": {"mode": 3, "predelay": 60, "size": 90, "decay": 12, "diffusion": 90, "damping": 5000, "lowcut": 200, "moddepth": 70, "modrate": 0.3, "mix": 45}},
+    {"name": "Endlos", "values": {"mode": 3, "predelay": 0, "size": 100, "decay": 30, "diffusion": 100, "damping": 4000, "lowcut": 250, "moddepth": 60, "modrate": 0.2, "mix": 60}}
   ]
 }

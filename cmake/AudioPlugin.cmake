@@ -94,7 +94,14 @@ function(apb_add_plugin dir)
 
   # plugin.json als C++-String einbetten
   set(_gen "${CMAKE_CURRENT_BINARY_DIR}/apb_generated/${_id}")
-  set(APB_SPEC_JSON "${_json}")
+  string(LENGTH "${_json}" _json_len)
+  set(APB_SPEC_PARTS "")
+  set(_pos 0)
+  while(_pos LESS _json_len)
+    string(SUBSTRING "${_json}" ${_pos} 4000 _part)
+    string(APPEND APB_SPEC_PARTS "        R\"APBSPEC(${_part})APBSPEC\",\n")
+    math(EXPR _pos "${_pos} + 4000")
+  endwhile()
   configure_file("${APB_ROOT}/cmake/PluginSpec.h.in" "${_gen}/PluginSpec.h" @ONLY)
 
   file(GLOB_RECURSE _srcs CONFIGURE_DEPENDS "${dir}/Source/*.cpp" "${dir}/Source/*.h")

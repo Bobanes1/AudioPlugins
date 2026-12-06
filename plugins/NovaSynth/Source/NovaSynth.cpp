@@ -1,50 +1,9 @@
 #include "PluginBase.h"
+#include "dsp/Oscillators.h"
 
 namespace
 {
-    /** PolyBLEP-Korrektur gegen Aliasing bei Saw/Square. */
-    inline float polyBlep (float t, float dt)
-    {
-        if (t < dt)        { t /= dt; return t + t - t * t - 1.0f; }
-        if (t > 1.0f - dt) { t = (t - 1.0f) / dt; return t * t + t + t + 1.0f; }
-        return 0.0f;
-    }
-
-    struct Oscillator
-    {
-        float phase = 0.0f, triState = 0.0f;
-
-        float next (int wave, float inc)
-        {
-            float y = 0.0f;
-            switch (wave)
-            {
-                case 0: // Saw
-                    y = 2.0f * phase - 1.0f - polyBlep (phase, inc);
-                    break;
-                case 1: // Square
-                case 2: // Triangle (integriertes Rechteck)
-                {
-                    y = phase < 0.5f ? 1.0f : -1.0f;
-                    y += polyBlep (phase, inc);
-                    y -= polyBlep (std::fmod (phase + 0.5f, 1.0f), inc);
-                    if (wave == 2)
-                    {
-                        triState = inc * 4.0f * y + (1.0f - inc * 0.5f) * triState;
-                        y = triState;
-                    }
-                    break;
-                }
-                default: // Sine
-                    y = std::sin (phase * juce::MathConstants<float>::twoPi);
-                    break;
-            }
-
-            phase += inc;
-            if (phase >= 1.0f) phase -= 1.0f;
-            return y;
-        }
-    };
+    using apb::dsp::Oscillator;
 
     struct Sound : public juce::SynthesiserSound
     {

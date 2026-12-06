@@ -60,6 +60,18 @@ namespace apb::app::Platform
        #endif
     }
 
+    juce::Array<juce::File> setupManifests()
+    {
+        const juce::String name ("installed-by-setup.json");
+        juce::Array<juce::File> files { appDataDir().getChildFile (name) };
+       #if JUCE_WINDOWS
+        // Windows-Setup laeuft als Administrator und schreibt nach C:\ProgramData\AudioPlugins
+        files.add (juce::File::getSpecialLocation (juce::File::commonApplicationDataDirectory)
+                       .getChildFile ("AudioPlugins").getChildFile (name));
+       #endif
+        return files;
+    }
+
     bool canWrite (const juce::File& dir)
     {
         if (! dir.isDirectory() && ! dir.createDirectory().wasOk())

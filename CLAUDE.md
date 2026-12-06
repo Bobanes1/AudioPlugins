@@ -2,8 +2,9 @@
 
 Dieses Repository ist eine "Plugin-Fabrik": Jedes Plugin unter `plugins/<Id>/` wird
 automatisch als **VST3** (Windows/macOS/Linux) und **Audio Unit** (macOS, für Logic Pro)
-gebaut und über die Desktop-App **AudioPlugins** (`app/`, Windows-.exe, macOS-.dmg,
-Linux-.tar.gz) mit einem Klick installiert. Die App lädt `catalog.json`, Screenshots und
+gebaut und über die Desktop-App **AudioPlugins** (`app/`) mit einem Klick installiert. Ausgeliefert wird ein
+Setup pro System (Windows-Setup.exe per Inno Setup, macOS-.pkg, Linux-Setup.tar.gz), das App **und** alle
+Plugins installiert und `installed-by-setup.json` schreibt (die App erkennt so die mitinstallierten Versionen). Die App lädt `catalog.json`, Screenshots und
 Plugin-ZIPs aus dem GitHub-Release `latest`.
 Der Nutzer spricht Deutsch – antworte auf Deutsch, Texte in plugin.json auf Deutsch.
 
@@ -22,7 +23,7 @@ cmake/AudioPlugin.cmake         apb_add_plugin(): liest plugin.json, ruft juce_a
 tools/PluginTester/             Headless VST3-Host: lädt Plugins, prüft Audio auf NaN/Stille
 scripts/new_plugin.py           Neues Plugin aus Vorlage anlegen
 scripts/package.py              Plugin-ZIPs für Downloads bauen
-scripts/package_app.py          App packen (.exe / .dmg / .tar.gz)
+scripts/package_app.py          Setup bauen: App + Plugins (.exe per Inno Setup / .pkg / .tar.gz)
 scripts/screenshots.py          Test + Screenshots der Oberflächen (Linux, xvfb) -> screenshots/
 scripts/build_catalog.py        catalog.json für die App aus allen plugin.json erzeugen
 .github/workflows/build.yml     CI: Build Win/Mac/Linux → Release "latest" (App, Plugins, Katalog, Screenshots)

@@ -56,7 +56,15 @@ jobs:
         if: matrix.name == 'linux'
         run: xvfb-run -a -s "-screen 0 1400x1000x24" python3 scripts/screenshots.py --build-dir build --out screenshots
 
-      - name: Pakete schnüren
+      - name: Inno Setup bereitstellen (Windows)
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Pakete & Setup schnüren
         run: |
           python3 scripts/package.py --build-dir build --out dist --os ${{ matrix.name }}
           python3 scripts/package_app.py --build-dir build --out dist --os ${{ matrix.name }}
@@ -67,7 +75,7 @@ jobs:
           path: |
             dist/*.zip
             dist/*.exe
-            dist/*.dmg
+            dist/*.pkg
             dist/*.tar.gz
           if-no-files-found: error
 

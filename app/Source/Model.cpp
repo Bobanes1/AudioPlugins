@@ -352,7 +352,15 @@ namespace apb::app
 
     juce::String Model::getInstalledVersion (const juce::String& id) const
     {
-        return loadState().getProperty (id, {}).toString();
+        // eigene Installationen der App und die des Setups - die neuere Version zaehlt
+        auto version = loadState().getProperty (id, {}).toString();
+        for (auto& f : Platform::setupManifests())
+        {
+            const auto v = juce::JSON::parse (f).getProperty (id, {}).toString();
+            if (v.isNotEmpty() && (version.isEmpty() || compareVersions (v, version) > 0))
+                version = v;
+        }
+        return version;
     }
 
     juce::Array<juce::File> Model::getInstalledBundles (const PluginInfo& p) const

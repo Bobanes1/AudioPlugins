@@ -30,6 +30,8 @@ namespace apb::app
         juce::File vst3Dir();
         juce::File auDir();            // nur macOS, sonst File()
         juce::File appDataDir();
+        /** Versionslisten, die das Setup beim Installieren der Plugins schreibt (installed-by-setup.json). */
+        juce::Array<juce::File> setupManifests();
         bool canWrite (const juce::File& dir);
         /** Windows: Befehl mit Administratorrechten ausfuehren (UAC-Abfrage). Wartet auf das Ende. */
         bool runElevated (const juce::String& exe, const juce::String& params);

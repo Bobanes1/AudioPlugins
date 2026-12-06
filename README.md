@@ -3,20 +3,21 @@
 Eigene Audio-Plugins als **VST3** und **Audio Unit** – für **Ableton Live, Logic Pro, FL Studio**,
 Bitwig, Reaper, Cubase & Co. – plus die Desktop-App **AudioPlugins**, die sie mit einem Klick installiert.
 
-## App herunterladen
+## Setup herunterladen
 
 **[Releases → latest](https://github.com/Bobanes1/AudioPlugins/releases/tag/latest)**
 
+Das Setup installiert die App **und gleich alle Plugins** – danach nur noch die DAW starten.
+
 | System | Datei | So geht's |
 |---|---|---|
-| **Windows** | `AudioPlugins-Windows.exe` | Herunterladen und starten. Bei der SmartScreen-Warnung „Weitere Informationen“ → „Trotzdem ausführen“. |
-| **macOS** | `AudioPlugins-macOS.dmg` | Öffnen, App in „Programme“ ziehen. Erster Start: Rechtsklick → „Öffnen“ (App ist nicht notarisiert). |
-| **Linux** | `AudioPlugins-Linux.tar.gz` | Entpacken, `./AudioPlugins/install.sh` ausführen. |
+| **Windows** | `AudioPlugins-Windows-Setup.exe` | Starten und dem Assistenten folgen. Installiert die App (Startmenü, optional Desktop) und die Plugins nach `C:\Program Files\Common Files\VST3`. Einzelne Plugins lassen sich abwählen. Bei der SmartScreen-Warnung „Weitere Informationen“ → „Trotzdem ausführen“. Deinstallieren über *Einstellungen → Apps*. |
+| **macOS** | `AudioPlugins-macOS-Setup.pkg` | Doppelklick → Installer. Installiert die App nach „Programme“ und die Plugins als VST3 **und Audio Unit** (Logic Pro). Das Paket ist nicht notarisiert: bei der Warnung *Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“* (oder Rechtsklick → „Öffnen“). |
+| **Linux** | `AudioPlugins-Linux-Setup.tar.gz` | Entpacken, `./AudioPlugins-Setup/install.sh` ausführen (App + Plugins nach `~/.vst3`; `--app-only` nur die App). |
 
-In der App ein Plugin auswählen → **Installieren**. Die App kopiert es in den richtigen Ordner
-(Windows: `C:\Program Files\Common Files\VST3`, macOS: `~/Library/Audio/Plug-Ins/VST3` und
-`…/Components` für Logic, Linux: `~/.vst3`), zeigt verfügbare Updates an und kann Plugins wieder entfernen.
-Danach in der DAW nach neuen Plugins suchen lassen – Hersteller: **AudioPlugins**.
+Danach in der DAW nach neuen Plugins suchen lassen – Hersteller: **AudioPlugins**. Neue Plugins und
+Updates installiert die App mit einem Klick (Plugins auswählen → **Installieren**), sie kann Plugins
+auch wieder entfernen.
 
 ## Plugins
 

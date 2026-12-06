@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build-dir", default="build")
-    ap.add_argument("--out", default="web/img")
+    ap.add_argument("--out", default="screenshots")
     args = ap.parse_args()
 
     build = Path(args.build_dir).resolve()

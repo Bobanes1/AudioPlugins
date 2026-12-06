@@ -1,57 +1,59 @@
 # AudioPlugins 🎛️
 
 Eigene Audio-Plugins als **VST3** und **Audio Unit** – für **Ableton Live, Logic Pro, FL Studio**,
-Bitwig, Reaper, Cubase & Co. auf macOS, Windows und Linux.
+Bitwig, Reaper, Cubase & Co. – plus die Desktop-App **AudioPlugins**, die sie mit einem Klick installiert.
 
-**Web-App mit allen Plugins & Downloads:** https://bobanes1.github.io/AudioPlugins/
+## App herunterladen
+
+**[Releases → latest](https://github.com/Bobanes1/AudioPlugins/releases/tag/latest)**
+
+| System | Datei | So geht's |
+|---|---|---|
+| **Windows** | `AudioPlugins-Windows.exe` | Herunterladen und starten. Bei der SmartScreen-Warnung „Weitere Informationen“ → „Trotzdem ausführen“. |
+| **macOS** | `AudioPlugins-macOS.dmg` | Öffnen, App in „Programme“ ziehen. Erster Start: Rechtsklick → „Öffnen“ (App ist nicht notarisiert). |
+| **Linux** | `AudioPlugins-Linux.tar.gz` | Entpacken, `./AudioPlugins/install.sh` ausführen. |
+
+In der App ein Plugin auswählen → **Installieren**. Die App kopiert es in den richtigen Ordner
+(Windows: `C:\Program Files\Common Files\VST3`, macOS: `~/Library/Audio/Plug-Ins/VST3` und
+`…/Components` für Logic, Linux: `~/.vst3`), zeigt verfügbare Updates an und kann Plugins wieder entfernen.
+Danach in der DAW nach neuen Plugins suchen lassen – Hersteller: **AudioPlugins**.
+
+## Plugins
 
 | Plugin | Art | Beschreibung |
 |---|---|---|
+| **Aurora Verb** | Effekt · Reverb | Üppiger algorithmischer Hall (8-faches FDN), Modi Room / Hall / Plate / Nebula, Modulation |
+| **Groove Kit** | Instrument · Drums | Drum-Kit mit 11 Teilen im General-MIDI-Layout, 3 Kits, Pads, Raum & Bus-Sättigung |
 | **Warm Drive** | Effekt · Distortion | Analoge Sättigung (Tube/Tape/Fuzz), 4x Oversampling |
 | **Echo Space** | Effekt · Delay | Stereo-Delay mit Tempo-Sync, Ping-Pong, Tape-Wobble |
 | **Nova Synth** | Instrument · Synth | Polyphoner Zwei-Oszillator-Synth mit Filter & ADSR |
 
-## Herunterladen & installieren
-
-Downloads: [Releases → latest](https://github.com/bobanes1/AudioPlugins/releases/tag/latest)
-
-| System | Datei | Ziel-Ordner |
-|---|---|---|
-| macOS | `<Plugin>-macos.zip` | `.vst3` → `~/Library/Audio/Plug-Ins/VST3`<br>`.component` → `~/Library/Audio/Plug-Ins/Components` (Logic) |
-| Windows | `<Plugin>-windows.zip` | `.vst3` → `C:\Program Files\Common Files\VST3` |
-| Linux | `<Plugin>-linux.zip` | `.vst3` → `~/.vst3` |
-
-**macOS:** Die Plugins sind nicht notarisiert. Einmalig im Terminal freigeben:
-
-```bash
-xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/*.vst3 ~/Library/Audio/Plug-Ins/Components/*.component
-```
-
-Danach in der DAW nach neuen Plugins suchen lassen. Hersteller: **AudioPlugins**.
-Ausführliche Anleitungen pro DAW stehen in der Web-App.
+Ohne App: Die einzelnen Plugin-ZIPs (`<Plugin>-windows.zip`, `-macos.zip`, `-linux.zip`) liegen ebenfalls
+im Release, jeweils mit Installationsanleitung.
 
 ## Neues Plugin erstellen
 
-Einfach Claude (Claude Code, mit diesem Repository) beschreiben, was das Plugin tun soll –
-oder in der Web-App unter **„Neues Plugin“** den Auftrag zusammenklicken und einfügen.
-Claude legt das Plugin an, programmiert und testet es; nach dem Push baut GitHub Actions
-automatisch alle Versionen und die Web-App zeigt das neue Plugin an.
+Claude (Claude Code mit diesem Repository) einfach beschreiben, was das Plugin tun soll – oder in der
+App im Tab **„Neues Plugin“** den Auftrag zusammenstellen und kopieren. Claude programmiert und testet
+das Plugin; nach dem Push baut GitHub Actions alles für Windows, macOS und Linux und die App zeigt
+das neue Plugin an (Button „Aktualisieren“).
 
-Technische Details und den genauen Ablauf: [CLAUDE.md](CLAUDE.md).
+Technische Details und der genaue Ablauf: [CLAUDE.md](CLAUDE.md).
 
 ## Selbst bauen
 
 Voraussetzungen: CMake ≥ 3.22, C++17-Compiler (Xcode / Visual Studio 2022 / GCC), Git.
+Linux zusätzlich: `libasound2-dev libcurl4-openssl-dev libfreetype-dev libfontconfig1-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev`.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
 
-Optionen: `-DAPB_PLUGINS="WarmDrive;EchoSpace"` (nur bestimmte Plugins),
-`-DAPB_COPY_AFTER_BUILD=ON` (direkt in den Plugin-Ordner installieren),
-`-DAPB_STANDALONE=ON` (zusätzlich eigenständige Apps), `-DAPB_BUILD_TESTER=ON` (Test-Host).
+Optionen: `-DAPB_PLUGINS="AuroraVerb;GrooveKit"` (nur bestimmte Plugins), `-DAPB_BUILD_APP=OFF`
+(ohne Desktop-App), `-DAPB_COPY_AFTER_BUILD=ON` (direkt in den Plugin-Ordner installieren),
+`-DAPB_STANDALONE=ON` (Plugins zusätzlich als eigenständige Apps), `-DAPB_BUILD_TESTER=ON` (Test-Host).
 
 ## Lizenz
 
-Die Plugins basieren auf dem [JUCE-Framework](https://juce.com) (AGPLv3 bzw. JUCE-Lizenz).
+Die Plugins und die App basieren auf dem [JUCE-Framework](https://juce.com) (AGPLv3 bzw. JUCE-Lizenz).

@@ -2,7 +2,9 @@
 
 Dieses Repository ist eine "Plugin-Fabrik": Jedes Plugin unter `plugins/<Id>/` wird
 automatisch als **VST3** (Windows/macOS/Linux) und **Audio Unit** (macOS, für Logic Pro)
-gebaut und in der Web-App (`web/`, GitHub Pages) zum Download angeboten.
+gebaut und über die Desktop-App **AudioPlugins** (`app/`, Windows-.exe, macOS-.dmg,
+Linux-.tar.gz) mit einem Klick installiert. Die App lädt `catalog.json`, Screenshots und
+Plugin-ZIPs aus dem GitHub-Release `latest`.
 Der Nutzer spricht Deutsch – antworte auf Deutsch, Texte in plugin.json auf Deutsch.
 
 ## Aufbau
@@ -13,14 +15,17 @@ plugins/<Id>/Source/<Id>.cpp    DSP-Code: Klasse erbt von apb::PluginBase
 shared/PluginBase.*             Parameter aus JSON, State, Busse, Editor-Anbindung
 shared/GenericEditor.*          Oberfläche wird automatisch aus den Parametern gebaut
 shared/LookAndFeel.*            Einheitliches Design (Akzentfarbe aus plugin.json)
+shared/dsp/                     Wiederverwendbare DSP-Bausteine (z.B. FdnReverb.h)
+app/Source/                     Desktop-App: Model.* (Katalog, Download, Installation),
+                                Platform.cpp (Ordner, UAC unter Windows), MainComponent.* (UI)
 cmake/AudioPlugin.cmake         apb_add_plugin(): liest plugin.json, ruft juce_add_plugin
 tools/PluginTester/             Headless VST3-Host: lädt Plugins, prüft Audio auf NaN/Stille
 scripts/new_plugin.py           Neues Plugin aus Vorlage anlegen
-scripts/package.py              ZIPs für Downloads bauen
-scripts/screenshots.py          Test + Screenshots der Oberflächen (Linux, xvfb)
-scripts/build_catalog.py        web/plugins.js aus allen plugin.json erzeugen
-web/                            Web-App (statisch, GitHub Pages)
-.github/workflows/build.yml     CI: Build Win/Mac/Linux → Release "latest" → Pages
+scripts/package.py              Plugin-ZIPs für Downloads bauen
+scripts/package_app.py          App packen (.exe / .dmg / .tar.gz)
+scripts/screenshots.py          Test + Screenshots der Oberflächen (Linux, xvfb) -> screenshots/
+scripts/build_catalog.py        catalog.json für die App aus allen plugin.json erzeugen
+.github/workflows/build.yml     CI: Build Win/Mac/Linux → Release "latest" (App, Plugins, Katalog, Screenshots)
 ```
 
 JUCE 8 wird per CMake FetchContent geholt (Tag in `CMakeLists.txt`).
@@ -49,8 +54,10 @@ JUCE 8 wird per CMake FetchContent geholt (Tag in `CMakeLists.txt`).
      `juce::SmoothedValue` glätten; Feedback-Pfade begrenzen (z.B. `std::tanh`);
      für Verzerrung `juce::dsp::Oversampling`. Mono und Stereo müssen funktionieren.
    - Instrumente: `juce::Synthesiser` + eigene Voice (siehe `plugins/NovaSynth`), `buffer` ist bereits leer,
-     das Bildschirm-Keyboard ist automatisch dabei.
-   - Gute Vorbilder: `WarmDrive` (Oversampling, Dry/Wet), `EchoSpace` (Delay, Sync), `NovaSynth` (Synth).
+     das Bildschirm-Keyboard ist automatisch dabei. Drum-Instrumente: `"pads": [{"note":36,"name":"Kick"}, ...]`
+     in plugin.json ersetzt das Keyboard durch Pads; GM-Drum-Belegung verwenden (siehe `GrooveKit`).
+   - Gute Vorbilder: `WarmDrive` (Oversampling, Dry/Wet), `EchoSpace` (Delay, Sync), `AuroraVerb` (Hall,
+     `shared/dsp/FdnReverb.h`), `NovaSynth` (Synth), `GrooveKit` (Drums, sample-genaues MIDI).
 5. **Lokal bauen & testen** (Linux-Container):
    ```bash
    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DAPB_BUILD_TESTER=ON -DAPB_STANDALONE=ON -DAPB_PLUGINS="<Id>"
@@ -58,13 +65,24 @@ JUCE 8 wird per CMake FetchContent geholt (Tag in `CMakeLists.txt`).
    xvfb-run -a build/PluginTester_artefacts/Release/PluginTester build/<Id>_artefacts/Release/VST3/*.vst3
    ```
    - Der Tester muss `OK` melden (lädt, erzeugt Ton, keine NaN/Inf, Peak < 8, State speichern/laden).
-   - Oberfläche prüfen: `xvfb-run -a -s "-screen 0 1400x1000x24" python3 scripts/screenshots.py --build-dir build --out web/img`
-     und das PNG in `web/img/<Id>.png` ansehen (Layout, abgeschnittene Texte?).
+     Er spielt Noten 60/64 und einen GM-Drum-Groove. Mit `APB_RENDER_DIR=<ordner>` schreibt er WAVs zum Nachmessen.
+   - Oberfläche prüfen: `xvfb-run -a -s "-screen 0 1400x1000x24" python3 scripts/screenshots.py --build-dir build`
+     und das PNG in `screenshots/<Id>.png` ansehen (Layout, abgeschnittene Texte?).
    - Abhängigkeiten, falls frisch: `apt-get install -y libasound2-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev libfontconfig1-dev xvfb imagemagick`.
    - Optional schneller: `-DFETCHCONTENT_SOURCE_DIR_JUCE=<lokaler JUCE-Clone>`.
-6. `python3 scripts/build_catalog.py` ausführen (aktualisiert `web/plugins.js`), Screenshot committen.
-7. **Committen & pushen.** CI baut alle Systeme. Auf dem Default-Branch wird das Release `latest`
-   ersetzt und die Web-App neu veröffentlicht – dann ist das Plugin herunterladbar.
+6. **Committen & pushen.** CI baut alle Systeme. Auf dem Default-Branch wird das Release `latest`
+   ersetzt – danach zeigt die App das neue Plugin (Button "Aktualisieren").
+
+## Desktop-App testen (Linux-Container)
+
+```bash
+cmake --build build --config Release --target AudioPluginsApp -j4
+python3 scripts/package.py --build-dir build --out /tmp/assets --os linux
+python3 scripts/build_catalog.py --out /tmp/assets/catalog.json && cp screenshots/*.png /tmp/assets/
+HOME=/tmp/apphome APB_ASSET_DIR=/tmp/assets xvfb-run -a build/AudioPluginsApp_artefacts/Release/AudioPlugins
+```
+`APB_ASSET_DIR` ersetzt den Download aus dem Release durch einen lokalen Ordner. Bedienen per `xdotool`,
+Bildschirmfoto per `import -window root`. Texte in der App nur ASCII (juce::String aus `const char*`).
 
 ## Konventionen
 
@@ -72,3 +90,5 @@ JUCE 8 wird per CMake FetchContent geholt (Tag in `CMakeLists.txt`).
 - Keine Warnungen einführen (CI nutzt `juce_recommended_warning_flags`).
 - Version in plugin.json erhöhen, wenn sich ein veröffentlichtes Plugin hörbar ändert.
 - Hersteller ist "AudioPlugins" (Manufacturer-Code `Apls`) – nicht ändern.
+- Keine Namen, Logos oder Samples fremder Produkte verwenden. Wünscht der Nutzer "ein X-Plugin"
+  (z.B. eines bekannten Herstellers), ein eigenständiges Plugin derselben Gattung mit eigenem Namen bauen.

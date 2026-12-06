@@ -1,0 +1,7 @@
+// Automatisch generiert aus plugin.json - nicht bearbeiten.
+#pragma once
+
+namespace apb::generated
+{
+    static const char* const pluginSpecJson = R"APBSPEC(@APB_SPEC_JSON@)APBSPEC";
+}

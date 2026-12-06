@@ -1,0 +1,19 @@
+{
+  "id": "WarmDrive",
+  "name": "Warm Drive",
+  "code": "Wdrv",
+  "type": "effect",
+  "category": "Distortion",
+  "vst3Categories": ["Fx", "Distortion"],
+  "version": "1.0.0",
+  "color": "#ff7a45",
+  "description": "Analog inspirierte Sättigung mit drei Charakteren (Tube, Tape, Fuzz), 4x Oversampling, Tonblende und Dry/Wet-Mix. Von dezenter Wärme bis zu kräftiger Verzerrung.",
+  "tags": ["Sättigung", "Verzerrung", "Analog", "Mixing"],
+  "parameters": [
+    { "id": "drive",     "name": "Drive",     "type": "float",  "min": 0,   "max": 36,    "default": 12,   "unit": "dB", "description": "Wie stark das Signal in die Sättigung gefahren wird" },
+    { "id": "character", "name": "Character", "type": "choice", "choices": ["Tube", "Tape", "Fuzz"], "default": 0, "description": "Art der Sättigung" },
+    { "id": "tone",      "name": "Tone",      "type": "float",  "min": 800, "max": 20000, "default": 9000, "unit": "Hz", "centre": 5000, "description": "Tiefpass nach der Sättigung - dunkler oder heller" },
+    { "id": "mix",       "name": "Mix",       "type": "float",  "min": 0,   "max": 100,   "default": 100,  "unit": "%",  "description": "Verhältnis von bearbeitetem zu trockenem Signal" },
+    { "id": "output",    "name": "Output",    "type": "float",  "min": -24, "max": 12,    "default": 0,    "unit": "dB", "description": "Ausgangslautstärke" }
+  ]
+}

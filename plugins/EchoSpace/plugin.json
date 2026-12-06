@@ -1,0 +1,27 @@
+{
+  "id": "EchoSpace",
+  "name": "Echo Space",
+  "code": "Echs",
+  "type": "effect",
+  "category": "Delay",
+  "vst3Categories": ["Fx", "Delay"],
+  "version": "1.0.0",
+  "color": "#4fc3f7",
+  "tailSeconds": 8,
+  "description": "Stereo-Delay mit Tempo-Sync, Ping-Pong, warmer Filterung im Feedback-Pfad und sanfter Modulation für analogen Tape-Charakter.",
+  "tags": ["Delay", "Echo", "Ping-Pong", "Tempo-Sync"],
+  "layout": [
+    ["time", "sync", "division", "feedback"],
+    ["tone", "modulation", "pingpong", "mix"]
+  ],
+  "parameters": [
+    { "id": "time",       "name": "Time",       "type": "float",  "min": 10, "max": 2000, "default": 375, "unit": "ms", "centre": 400, "description": "Delay-Zeit (wenn Sync aus ist)" },
+    { "id": "sync",       "name": "Sync",       "type": "bool",   "default": true, "description": "Delay-Zeit an das Song-Tempo koppeln" },
+    { "id": "division",   "name": "Division",   "type": "choice", "choices": ["1/2", "1/4", "1/4 .", "1/4 T", "1/8", "1/8 .", "1/8 T", "1/16"], "default": 5, "description": "Notenwert bei aktivem Sync" },
+    { "id": "feedback",   "name": "Feedback",   "type": "float",  "min": 0, "max": 95, "default": 45, "unit": "%", "description": "Anzahl der Wiederholungen" },
+    { "id": "tone",       "name": "Tone",       "type": "float",  "min": 500, "max": 20000, "default": 6000, "unit": "Hz", "centre": 4000, "description": "Jede Wiederholung wird dunkler" },
+    { "id": "modulation", "name": "Wobble",     "type": "float",  "min": 0, "max": 100, "default": 15, "unit": "%", "description": "Tape-artige Tonhöhenschwankung" },
+    { "id": "pingpong",   "name": "Ping-Pong",  "type": "bool",   "default": true, "description": "Echos springen zwischen links und rechts" },
+    { "id": "mix",        "name": "Mix",        "type": "float",  "min": 0, "max": 100, "default": 30, "unit": "%", "description": "Anteil des Echos" }
+  ]
+}

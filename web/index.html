@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AudioPlugins – Deine VST3- & AU-Plugins</title>
+  <meta name="description" content="Eigene Audio-Plugins (VST3 & AU) für Ableton Live, Logic Pro, FL Studio und mehr – herunterladen und loslegen.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%2315171c'/><path d='M6 16h4l3-7 6 14 3-7h4' stroke='%237c9cff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16h5l3.5-8 7 16 3.5-8h7" /></svg>
+        <span>AudioPlugins</span>
+      </a>
+      <nav>
+        <a href="#katalog">Plugins</a>
+        <a href="#installation">Installation</a>
+        <a href="#erstellen" class="nav-cta">Neues Plugin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>Deine eigenen Audio-Plugins.</h1>
+        <p class="lead">Effekte und Instrumente als <strong>VST3</strong> und <strong>Audio Unit</strong> – herunterladen,
+          installieren und direkt in Ableton Live, Logic Pro, FL Studio & Co. verwenden.</p>
+        <div class="stats" id="stats"></div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" id="bundle-btn" href="#">Alle Plugins laden</a>
+          <a class="btn" href="#erstellen">Plugin-Idee einreichen</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="katalog" class="wrap">
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Plugins durchsuchen …" autocomplete="off">
+        </div>
+        <div class="chips" id="type-filter" role="tablist">
+          <button class="chip active" data-type="all">Alle</button>
+          <button class="chip" data-type="effect">Effekte</button>
+          <button class="chip" data-type="instrument">Instrumente</button>
+        </div>
+        <div class="os-select" id="os-select" role="radiogroup" aria-label="Betriebssystem">
+          <button data-os="macos">macOS</button>
+          <button data-os="windows">Windows</button>
+          <button data-os="linux">Linux</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden>Keine Plugins gefunden.</p>
+    </section>
+
+    <section id="installation" class="wrap section">
+      <h2>Installation</h2>
+      <p class="section-lead">Wähle deine DAW – die Anleitung passt sich deinem Betriebssystem an.</p>
+      <div class="tabs" id="daw-tabs">
+        <button class="tab active" data-daw="ableton">Ableton Live</button>
+        <button class="tab" data-daw="logic">Logic Pro</button>
+        <button class="tab" data-daw="fl">FL Studio</button>
+        <button class="tab" data-daw="other">Andere DAWs</button>
+      </div>
+      <div class="install-card" id="install-content"></div>
+    </section>
+
+    <section id="erstellen" class="wrap section">
+      <h2>Neues Plugin erstellen</h2>
+      <p class="section-lead">Beschreibe dein Plugin – daraus entsteht ein fertiger Auftrag für Claude. Claude programmiert das Plugin,
+        der automatische Build erzeugt die Downloads für alle Systeme und es erscheint hier im Katalog.</p>
+
+      <ol class="steps">
+        <li><span>1</span><div><strong>Idee beschreiben</strong><p>Formular ausfüllen und Auftrag kopieren.</p></div></li>
+        <li><span>2</span><div><strong>An Claude geben</strong><p>Im Claude-Code-Chat zu diesem Repository einfügen.</p></div></li>
+        <li><span>3</span><div><strong>Automatisch gebaut</strong><p>GitHub baut VST3 + AU für Windows, macOS & Linux.</p></div></li>
+        <li><span>4</span><div><strong>Herunterladen</strong><p>Das Plugin erscheint hier – fertig für deine DAW.</p></div></li>
+      </ol>
+
+      <div class="creator">
+        <form id="idea-form" class="idea-form" autocomplete="off">
+          <label>Name des Plugins
+            <input name="name" required placeholder="z.B. Velvet Verb" maxlength="40">
+          </label>
+          <div class="row">
+            <label>Art
+              <select name="type">
+                <option value="effect">Effekt</option>
+                <option value="instrument">Instrument</option>
+              </select>
+            </label>
+            <label>Kategorie
+              <select name="category">
+                <option>Reverb</option><option>Delay</option><option>Distortion</option><option>Kompressor</option>
+                <option>EQ / Filter</option><option>Modulation</option><option>Synthesizer</option><option>Drums</option>
+                <option>Utility</option><option>Sonstiges</option>
+              </select>
+            </label>
+            <label>Farbe
+              <input type="color" name="color" value="#7c9cff">
+            </label>
+          </div>
+          <label>Was soll das Plugin tun / wie soll es klingen?
+            <textarea name="description" rows="4" required placeholder="z.B. Ein Shimmer-Reverb, der Hallfahnen eine Oktave nach oben pitcht – für flächige Ambient-Sounds."></textarea>
+          </label>
+          <label>Gewünschte Regler <small>(optional, durch Komma getrennt)</small>
+            <input name="controls" placeholder="z.B. Size, Decay, Shimmer, Damping, Mix">
+          </label>
+          <label>Inspiration / Referenz <small>(optional)</small>
+            <input name="reference" placeholder="z.B. Klang wie ein Federhall aus den 60ern">
+          </label>
+        </form>
+
+        <div class="prompt-box">
+          <div class="prompt-head">
+            <strong>Auftrag für Claude</strong>
+            <div class="prompt-actions">
+              <button class="btn btn-small" id="copy-prompt" type="button">Kopieren</button>
+              <a class="btn btn-small" id="issue-link" target="_blank" rel="noopener">Als GitHub-Issue</a>
+            </div>
+          </div>
+          <pre id="prompt"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span id="footer-info"></span>
+      <a id="repo-link" target="_blank" rel="noopener">Quellcode auf GitHub</a>
+    </div>
+  </footer>
+
+  <dialog id="details" class="details">
+    <div id="details-body"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="plugins.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

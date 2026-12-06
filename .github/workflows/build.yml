@@ -1,0 +1,136 @@
+name: Plugins bauen & veröffentlichen
+
+on:
+  push:
+    paths-ignore: ["**.md"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Plugins fuer Windows, macOS und Linux bauen
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            runner: windows-latest
+            cmake_args: ""
+          - name: macos
+            runner: macos-latest
+            cmake_args: -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          - name: linux
+            runner: ubuntu-latest
+            cmake_args: -DAPB_STANDALONE=ON -DAPB_BUILD_TESTER=ON
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux-Abhängigkeiten installieren
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev libfreetype-dev libfontconfig1-dev libx11-dev libxcomposite-dev \
+            libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev \
+            libgl1-mesa-dev libcurl4-openssl-dev xvfb imagemagick python3-pil
+
+      - name: Konfigurieren
+        shell: bash
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_args }}
+
+      - name: Bauen
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Testen & Screenshots (Linux)
+        if: matrix.name == 'linux'
+        run: xvfb-run -a -s "-screen 0 1400x1000x24" python3 scripts/screenshots.py --build-dir build --out screenshots
+
+      - name: Pakete schnüren
+        run: python3 scripts/package.py --build-dir build --out dist --os ${{ matrix.name }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugins-${{ matrix.name }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.name == 'linux'
+        with:
+          name: screenshots
+          path: screenshots/*.png
+
+  # ---------------------------------------------------------------------------
+  # Downloads als GitHub-Release "latest" veroeffentlichen (nur Haupt-Branch)
+  # ---------------------------------------------------------------------------
+  release:
+    name: Release veröffentlichen
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: plugins-*
+          merge-multiple: true
+          path: dist
+
+      - name: Release "latest" ersetzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la dist
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest dist/*.zip \
+            --target "${{ github.sha }}" \
+            --title "Aktuelle Plugins" \
+            --latest \
+            --notes "Automatisch gebaut aus ${{ github.sha }}.
+
+          **Downloads:** \`<Plugin>-macos.zip\` (VST3 + AU, Apple Silicon & Intel), \`<Plugin>-windows.zip\` (VST3), \`<Plugin>-linux.zip\` (VST3).
+          \`AllPlugins-<os>.zip\` enthält alle Plugins. Installationsanleitung liegt in jedem ZIP bei."
+
+  # ---------------------------------------------------------------------------
+  # Web-App (Plugin-Katalog) auf GitHub Pages veroeffentlichen
+  # ---------------------------------------------------------------------------
+  pages:
+    name: Web-App veröffentlichen
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: screenshots
+          path: web/img
+
+      - name: Katalog erzeugen
+        run: python3 scripts/build_catalog.py
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4

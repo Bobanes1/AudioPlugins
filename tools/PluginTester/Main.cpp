@@ -121,6 +121,7 @@ namespace
         const int numIn  = inst->getTotalNumInputChannels();
         const int numOut = inst->getTotalNumOutputChannels();
         inst->setRateAndBufferSizeDetails (sr, bs);
+        inst->setNonRealtime (true);   // wie ein Export in der DAW (Plugins duerfen z.B. Samples sofort laden)
         inst->prepareToPlay (sr, bs);
 
         const auto& params = inst->getParameters();

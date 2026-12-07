@@ -45,6 +45,7 @@ namespace apb
         juce::OwnedArray<PadButton> pads;
         juce::OwnedArray<Meter> meters;
         std::unique_ptr<ResponseDisplay> display;
+        juce::String statusText;
         int padsPerRow = 6;
 
         juce::ComboBox presetBox;

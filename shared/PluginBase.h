@@ -86,6 +86,10 @@ namespace apb
 
         bool isInstrument() const noexcept { return instrument; }
 
+        /** Optionale Statuszeile in der Fusszeile des Editors (z.B. "Kit wird geladen ...").
+            Wird vom Message-Thread abgefragt; leer = Standard-Fusszeile. */
+        virtual juce::String getStatusText() const { return {}; }
+
         //==============================================================================
         // Grafik-Anzeige ("display": "eq" in plugin.json)
         /** Frequenzgang in dB bei hz, fuer die Kurvenanzeige (Message-Thread). */

@@ -33,7 +33,7 @@ auch wieder entfernen.
 | **Vox Chain** | Effekt · Vocals | Vocal-Kette: Gate, Low Cut, EQ, Kompressor, De-Esser, Sättigung, Delay- und Plate-Send |
 | **Glitch Lab** | Effekt · Kreativ | Taktgenaue Stutter, Reverse, Tape Stop und Trance-Gate – per Schalter oder Zufall |
 | **Dust Box** | Effekt · Lo-Fi | Bitcrusher, Downsampling, Wow & Flutter, Vinyl-Knistern, Telefon/Radio-Filter |
-| **Groove Kit** | Instrument · Drums | Drum-Kit mit 11 Teilen im General-MIDI-Layout, 3 Kits, Pads, Raum & Bus-Sättigung |
+| **Groove Kit** | Instrument · Drums | Akustische Multisample-Drums (Studio, Vintage, Jazz) + Electronic-Kit, Velocity-Ebenen & Round-Robin, Mixer pro Trommel, Glue, Room |
 | **Nova Synth** | Instrument · Synth | Polyphoner Zwei-Oszillator-Synth mit Filter & ADSR |
 | **Hyper Saw** | Instrument · Synth | Supersaw mit bis zu 7 Sägezähnen pro Stimme, Stereo-Spread, Sub, Filter |
 | **Sub Boom** | Instrument · Bass | Monophoner 808-Bass mit Glide, Pitch-Hüllkurve, Drive und Click |
@@ -73,3 +73,15 @@ Optionen: `-DAPB_PLUGINS="AuroraVerb;GrooveKit"` (nur bestimmte Plugins), `-DAPB
 ## Lizenz
 
 Die Plugins und die App basieren auf dem [JUCE-Framework](https://juce.com) (AGPLv3 bzw. JUCE-Lizenz).
+
+### Drum-Samples (Groove Kit)
+
+Groove Kit nutzt frei lizenzierte Community-Drumkits. Für das Plugin wurden sie zu Stereo gemischt,
+ausgewählt, gekürzt und nach 16 Bit gewandelt (`tools/drumsamples/build_samplepack.py`):
+
+- **Studio:** DRSKit von [DrumGizmo](https://drumgizmo.org) (Lars Muldjord, Bent Bisballe Nyeng) und Jes Eiler / DRSDrums,
+  SFZ-Port von kinwie – [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Vintage:** MuldjordKit von DrumGizmo (Lars Muldjord, Bent Bisballe Nyeng), SFZ-Port von kinwie – [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Jazz:** Big Rusty Drums von Karoryfer Samples – CC0 (gemeinfrei)
+
+Das Sample-Paket liegt im Release `samples-v1` und wird von Setup und App automatisch mitinstalliert.

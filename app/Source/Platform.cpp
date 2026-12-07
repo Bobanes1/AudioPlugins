@@ -72,6 +72,28 @@ namespace apb::app::Platform
         return files;
     }
 
+    juce::File userSampleDir()
+    {
+       #if JUCE_LINUX
+        return juce::File ("~/.local/share/AudioPlugins/Samples");
+       #else
+        return appDataDir().getChildFile ("Samples");
+       #endif
+    }
+
+    juce::Array<juce::File> sampleDirs()
+    {
+        juce::Array<juce::File> dirs { userSampleDir() };
+       #if JUCE_WINDOWS
+        dirs.add (juce::File::getSpecialLocation (juce::File::commonApplicationDataDirectory).getChildFile ("AudioPlugins/Samples"));
+       #elif JUCE_MAC
+        dirs.add (juce::File ("/Library/Application Support/AudioPlugins/Samples"));
+       #else
+        dirs.add (juce::File ("/usr/share/AudioPlugins/Samples"));
+       #endif
+        return dirs;
+    }
+
     bool canWrite (const juce::File& dir)
     {
         if (! dir.isDirectory() && ! dir.createDirectory().wasOk())

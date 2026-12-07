@@ -135,12 +135,25 @@ namespace apb::app
                 p.tags.add (t.toString());
         p.parameters = v["parameters"];
         p.pads = v["pads"];
+        if (auto pack = v["samplePack"]; pack.isObject())
+        {
+            p.samplePackFile    = pack["file"].toString();
+            p.samplePackFolder  = pack.getProperty ("folder", p.id).toString();
+            p.samplePackVersion = pack.getProperty ("version", "1").toString();
+            p.samplePackBytes   = (juce::int64) pack.getProperty ("size", 0);
+        }
         return p;
     }
 
     //==============================================================================
     juce::String Model::repo()        { return APB_REPO; }
     juce::String Model::releaseBase() { return "https://github.com/" + repo() + "/releases/download/latest/"; }
+
+    /** Sample-Pakete liegen in einem eigenen, dauerhaften Release (aendern sich selten, sind gross). */
+    static juce::String samplePackUrl (const PluginInfo& p)
+    {
+        return "https://github.com/" + Model::repo() + "/releases/download/samples-v" + p.samplePackVersion + "/" + p.samplePackFile;
+    }
 
     Model::Model()
     {
@@ -213,7 +226,8 @@ namespace apb::app
         return stream->readEntireStreamAsString();
     }
 
-    juce::Result Model::downloadAsset (const juce::String& name, const juce::File& target, std::function<void (double)> onProgress)
+    juce::Result Model::downloadAsset (const juce::String& name, const juce::File& target, std::function<void (double)> onProgress,
+                                       const juce::String& url)
     {
         target.deleteFile();
 
@@ -225,7 +239,7 @@ namespace apb::app
         }
 
         int status = 0;
-        auto stream = juce::URL (releaseBase() + name).createInputStream (
+        auto stream = juce::URL (url.isNotEmpty() ? url : releaseBase() + name).createInputStream (
             juce::URL::InputStreamOptions (juce::URL::ParameterHandling::inAddress)
                 .withConnectionTimeoutMs (20000)
                 .withNumRedirectsToFollow (10)
@@ -381,7 +395,46 @@ namespace apb::app
         if (getInstalledBundles (p).isEmpty())
             return Status::notInstalled;
         const auto v = getInstalledVersion (p.id);
-        return (v.isEmpty() || compareVersions (v, p.version) < 0) ? Status::updateAvailable : Status::installed;
+        // fehlende Samples werden ueber "Aktualisieren" nachgeladen
+        return (v.isEmpty() || compareVersions (v, p.version) < 0 || ! hasSamples (p)) ? Status::updateAvailable : Status::installed;
+    }
+
+    bool Model::hasSamples (const PluginInfo& p) const
+    {
+        if (! p.hasSamplePack())
+            return true;
+        for (auto& d : Platform::sampleDirs())
+            if (d.getChildFile (p.samplePackFolder).getChildFile ("version.txt").loadFileAsString().trim() == p.samplePackVersion)
+                return true;
+        return false;
+    }
+
+    juce::Result Model::installSamples (const PluginInfo& p, const juce::File& temp, std::function<void (double)> onProgress)
+    {
+        const auto zip = temp.getChildFile (p.samplePackFile);
+        auto r = downloadAsset (p.samplePackFile, zip, onProgress, samplePackUrl (p));
+        if (r.failed())
+            return juce::Result::fail (T ("Sample-Paket: ") + r.getErrorMessage());
+
+        // erst entpacken, dann den alten Ordner ersetzen (kein halbes Paket bei Fehlern)
+        const auto unpacked = temp.getChildFile (p.id + "-samples");
+        r = extractZip (zip, unpacked);
+        zip.deleteFile();
+        if (r.failed())
+            return juce::Result::fail (T ("Sample-Paket: ") + r.getErrorMessage());
+
+        auto source = unpacked;
+        if (! source.getChildFile ("version.txt").existsAsFile())          // ZIP mit Unterordner
+            for (auto& d : unpacked.findChildFiles (juce::File::findDirectories, false))
+                if (d.getChildFile ("version.txt").existsAsFile())
+                    source = d;
+
+        const auto dest = Platform::userSampleDir().getChildFile (p.samplePackFolder);
+        dest.getParentDirectory().createDirectory();
+        dest.deleteRecursively();
+        if (! source.moveFileTo (dest) && ! source.copyDirectoryTo (dest))
+            return juce::Result::fail (T ("Samples konnten nicht nach ") + dest.getFullPathName() + T (" kopiert werden"));
+        return juce::Result::ok();
     }
 
     void Model::install (const juce::StringArray& ids)
@@ -412,10 +465,12 @@ namespace apb::app
 
             for (auto& p : todo)
             {
+                const bool needSamples = ! hasSamples (p);
+                const auto pluginShare = needSamples ? 0.15 : 0.85;   // Fortschrittsanteil des Plugin-Downloads
                 const auto zip = temp.getChildFile (p.id + ".zip");
-                auto r = downloadAsset (p.id + "-" + Platform::osKey() + ".zip", zip, [this, id = p.id] (double x)
+                auto r = downloadAsset (p.id + "-" + Platform::osKey() + ".zip", zip, [this, id = p.id, pluginShare] (double x)
                 {
-                    post ([this, id, x] { progress[id] = 0.85 * x; sendChangeMessage(); });
+                    post ([this, id, x, pluginShare] { progress[id] = pluginShare * x; sendChangeMessage(); });
                 });
 
                 const auto dir = temp.getChildFile (p.id);
@@ -440,6 +495,20 @@ namespace apb::app
                         copies.add ({ b, Platform::auDir().getChildFile (b.getFileName()) });
                         ++found;
                     }
+
+                if (found > 0 && needSamples)
+                {
+                    post ([this, name = p.name] { message = name + T (": Samples werden geladen ..."); sendChangeMessage(); });
+                    const auto sr = installSamples (p, temp, [this, id = p.id] (double x)
+                    {
+                        post ([this, id, x] { progress[id] = 0.15 + 0.8 * x; sendChangeMessage(); });
+                    });
+                    if (sr.failed())
+                    {
+                        errors.add (p.name + ": " + sr.getErrorMessage());
+                        continue;
+                    }
+                }
 
                 if (found == 0)
                     errors.add (p.name + T (": Paket enthält kein Plugin"));
@@ -497,9 +566,10 @@ namespace apb::app
         const auto bundles = getInstalledBundles (*info);
         busy.add (id);
         const auto name = info->name;
+        const auto samples = info->hasSamplePack() ? Platform::userSampleDir().getChildFile (info->samplePackFolder) : juce::File();
         sendChangeMessage();
 
-        pool.addJob ([this, id, name, bundles]
+        pool.addJob ([this, id, name, bundles, samples]
         {
             bool writable = true;
             for (auto& b : bundles)
@@ -523,6 +593,9 @@ namespace apb::app
             bool removed = true;
             for (auto& b : bundles)
                 removed = removed && ! b.exists();
+
+            if (removed && samples != juce::File())
+                samples.deleteRecursively();   // nur die vom Benutzer (per App) installierten Samples
 
             if (removed)
             {

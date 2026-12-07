@@ -113,8 +113,10 @@ namespace apb::app
             const bool busy = model.isBusy (p->id);
             installButton.setButtonText (busy ? "Bitte warten ..."
                                          : status == Status::notInstalled    ? "Installieren"
-                                         : status == Status::updateAvailable ? "Aktualisieren auf v" + p->version
-                                                                             : "Neu installieren");
+                                         : status == Status::updateAvailable
+                                             ? (! model.hasSamples (*p) && model.getInstalledVersion (p->id) == p->version
+                                                    ? juce::String ("Samples installieren") : "Aktualisieren auf v" + p->version)
+                                             : "Neu installieren");
             stylePrimary (installButton, status == Status::installed ? apb::Colours::panelLight.brighter (0.2f) : p->colour);
             if (status == Status::installed)
                 installButton.setColour (juce::TextButton::textColourOffId, apb::Colours::text);
@@ -231,12 +233,16 @@ namespace apb::app
             const auto status = model.getStatus (*p);
             const auto installed = model.getInstalledVersion (p->id);
             juce::String sub = p->typeLabel() + "  |  " + p->category + "  |  Version " + p->version;
+            if (p->hasSamplePack() && p->samplePackBytes > 0)
+                sub << T ("  |  inkl. Samples (") << juce::String (juce::roundToInt ((double) p->samplePackBytes / 1.0e6)) << " MB)";
             g.setFont (font (14.0f));
             g.setColour (apb::Colours::textDim);
             g.drawText (sub, pad, titleY + 34, inner, 20, juce::Justification::centredLeft);
 
             juce::String badge = status == Status::installed ? "Installiert"
-                               : status == Status::updateAvailable ? (installed.isEmpty() ? T ("Update verfügbar") : "Update: v" + installed + " -> v" + p->version)
+                               : status == Status::updateAvailable ? (installed.isEmpty() ? T ("Update verfügbar")
+                                                                      : ! model.hasSamples (*p) && installed == p->version ? T ("Samples fehlen")
+                                                                      : "Update: v" + installed + " -> v" + p->version)
                                                                    : "Nicht installiert";
             const auto badgeCol = status == Status::installed ? green : status == Status::updateAvailable ? orange : apb::Colours::textDim;
             const auto bw = juce::roundToInt (juce::GlyphArrangement::getStringWidth (font (12.0f, true), badge)) + 20;

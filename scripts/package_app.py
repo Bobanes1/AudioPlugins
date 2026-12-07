@@ -60,6 +60,23 @@ def collect_plugins(build_dir: Path, ext: str):
     return result
 
 
+SAMPLES_DIR = None   # Path, per --samples gesetzt: Ordner mit entpackten Sample-Paketen
+
+
+def sample_folder(p):
+    """Entpacktes Sample-Paket eines Plugins (z.B. <samples>/GrooveKit) oder None."""
+    pack = p.get("samplePack")
+    if not pack or SAMPLES_DIR is None:
+        if pack:
+            print(f"  Hinweis: {p['id']} ohne Samples im Setup (--samples fehlt) - die App laedt sie nach")
+        return None
+    d = SAMPLES_DIR / pack.get("folder", p["id"])
+    if not (d / "version.txt").exists():
+        print(f"  Hinweis: Sample-Paket fuer {p['id']} nicht gefunden ({d}) - die App laedt es nach")
+        return None
+    return d
+
+
 def copy_tree(src: Path, dst: Path):
     if dst.exists():
         shutil.rmtree(dst)
@@ -137,6 +154,10 @@ def make_iss(stage: Path, out: Path, plugins) -> str:
         for b in bundles:
             lines.append(f'Source: "{stage}\\VST3\\{b.name}\\*"; DestDir: "{{commoncf64}}\\VST3\\{iss_str(b.name)}"; '
                          f'Components: plugins\\{p["id"].lower()}; Flags: ignoreversion recursesubdirs createallsubdirs')
+        if (stage / "Samples" / p["id"]).is_dir():
+            folder = p["samplePack"].get("folder", p["id"])
+            lines.append(f'Source: "{stage}\\Samples\\{p["id"]}\\*"; DestDir: "{{commonappdata}}\\AudioPlugins\\Samples\\{folder}"; '
+                         f'Components: plugins\\{p["id"].lower()}; Flags: ignoreversion recursesubdirs createallsubdirs')
 
     lines += [
         "",
@@ -150,6 +171,7 @@ def make_iss(stage: Path, out: Path, plugins) -> str:
         "",
         "[UninstallDelete]",
         f'Type: files; Name: "{{commonappdata}}\\AudioPlugins\\{MANIFEST}"',
+        'Type: dirifempty; Name: "{commonappdata}\\AudioPlugins\\Samples"',
         'Type: dirifempty; Name: "{commonappdata}\\AudioPlugins"',
         "",
         "[Code]",
@@ -181,9 +203,11 @@ def package_windows(build_dir: Path, art: Path, out: Path):
     shutil.rmtree(stage, ignore_errors=True)
     (stage / "VST3").mkdir(parents=True)
     shutil.copy2(next(art.rglob("AudioPlugins.exe")), stage / "AudioPlugins.exe")
-    for _, bundles in plugins:
+    for p, bundles in plugins:
         for b in bundles:
             copy_tree(b, stage / "VST3" / b.name)
+        if (sf := sample_folder(p)) is not None:
+            copy_tree(sf, stage / "Samples" / p["id"])
 
     iss = stage / "AudioPlugins.iss"
     iss.write_text(make_iss(stage, out, plugins), encoding="utf-8-sig")
@@ -221,6 +245,16 @@ install_bundle() {  # $1 = Unterordner (VST3/Components), $2 = Endung
 }
 install_bundle VST3 vst3
 install_bundle Components component
+
+# Sample-Paket (falls enthalten), z.B. fuer Groove Kit
+if [ -d "$SRC/Samples" ]; then
+  for d in "$SRC/Samples"/*; do
+    dest="$LIB/Application Support/AudioPlugins/Samples/$(basename "$d")"
+    mkdir -p "$(dirname "$dest")"
+    rm -rf "$dest"
+    ditto "$d" "$dest"
+  done
+fi
 
 # Versionsliste fuer die AudioPlugins-App
 APPDIR="$LIB/Application Support/AudioPlugins"
@@ -313,6 +347,8 @@ def package_macos(build_dir: Path, art: Path, out: Path):
             dst = root / pid / b.name
             copy_tree(b, dst)
             subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(dst)], check=True)
+        if (sf := sample_folder(p)) is not None:
+            copy_tree(sf, root / pid / "Samples" / p["samplePack"].get("folder", pid))
 
         scripts = work / f"scripts-{pid}"
         scripts.mkdir()
@@ -404,6 +440,14 @@ if [ "$1" != "--app-only" ]; then
     cp -r "$b" "$HOME/.vst3/"
     echo "Plugin installiert:  ~/.vst3/$(basename "$b")"
   done
+  if [ -d "$DIR/samples" ]; then
+    mkdir -p "$HOME/.local/share/AudioPlugins/Samples"
+    for d in "$DIR"/samples/*; do
+      rm -rf "$HOME/.local/share/AudioPlugins/Samples/$(basename "$d")"
+      cp -r "$d" "$HOME/.local/share/AudioPlugins/Samples/"
+      echo "Samples installiert: ~/.local/share/AudioPlugins/Samples/$(basename "$d")"
+    done
+  fi
   cp "$DIR/__MANIFEST__" "$CONF/__MANIFEST__"
 fi
 echo
@@ -418,7 +462,7 @@ rm -f "$HOME/.local/bin/AudioPlugins" "$HOME/.local/share/applications/audioplug
       "$HOME/.local/share/icons/hicolor/512x512/apps/audioplugins.png"
 if [ "$1" = "--all" ]; then
 __REMOVE_PLUGINS__
-  rm -rf "$CONF"
+  rm -rf "$CONF" "$HOME/.local/share/AudioPlugins/Samples"
   echo "App und Plugins entfernt."
 else
   echo "App entfernt (Plugins bleiben; mit --all ebenfalls entfernen)."
@@ -446,9 +490,11 @@ def package_linux(build_dir: Path, art: Path, out: Path):
         add("uninstall.sh", LINUX_UNINSTALL_SH.replace("__REMOVE_PLUGINS__", remove).encode(), 0o755)
         add("audioplugins.png", (ROOT / "app" / "icon.png").read_bytes(), 0o644)
         add(MANIFEST, manifest.encode(), 0o644)
-        for _, bundles in plugins:
+        for p, bundles in plugins:
             for b in bundles:
                 tf.add(b, arcname=f"AudioPlugins-Setup/plugins/{b.name}")
+            if (sf := sample_folder(p)) is not None:
+                tf.add(sf, arcname=f"AudioPlugins-Setup/samples/{p['samplePack'].get('folder', p['id'])}")
     return tgz.name
 
 
@@ -457,7 +503,11 @@ def main():
     ap.add_argument("--build-dir", default="build")
     ap.add_argument("--out", default="dist")
     ap.add_argument("--os", required=True, choices=["windows", "macos", "linux"])
+    ap.add_argument("--samples", help="Ordner mit entpackten Sample-Paketen (z.B. dist/samples mit GrooveKit/)")
     args = ap.parse_args()
+
+    global SAMPLES_DIR
+    SAMPLES_DIR = Path(args.samples).resolve() if args.samples else None
 
     build_dir = Path(args.build_dir).resolve()
     out = Path(args.out).resolve()

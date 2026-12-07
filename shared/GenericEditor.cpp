@@ -463,6 +463,12 @@ namespace apb
         if (display != nullptr)
             display->update();
 
+        if (auto status = proc.getStatusText(); status != statusText)
+        {
+            statusText = status;
+            repaint (getLocalBounds().removeFromBottom (footerH));
+        }
+
         // Preset-Anzeige nachfuehren (z.B. wenn der Host das Programm wechselt)
         if (presetBox.getText() != proc.getCurrentPresetName() && ! presetBox.isPopupActive())
             presetBox.setText (proc.getCurrentPresetName(), juce::dontSendNotification);
@@ -598,7 +604,9 @@ namespace apb
         g.setColour (Colours::textDim.withAlpha (0.6f));
         g.setFont (juce::Font (juce::FontOptions (11.0f)));
         juce::String footer = "AudioPlugins  |  Doppelklick = Standardwert";
-        if (proc.hasSidechainBus())
+        if (statusText.isNotEmpty())
+            footer = statusText;
+        else if (proc.hasSidechainBus())
             footer << tr ("  |  Sidechain-Eingang verfügbar");
         g.drawText (footer, getLocalBounds().removeFromBottom (footerH), juce::Justification::centred);
     }

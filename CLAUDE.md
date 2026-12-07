@@ -71,7 +71,7 @@ JUCE 8 wird per CMake FetchContent geholt (Tag in `CMakeLists.txt`).
      das Bildschirm-Keyboard ist automatisch dabei. Drum-Instrumente: `"pads": [{"note":36,"name":"Kick"}, ...]`
      in plugin.json ersetzt das Keyboard durch Pads; GM-Drum-Belegung verwenden (siehe `GrooveKit`).
    - Gute Vorbilder: `WarmDrive` (Oversampling, Dry/Wet), `EchoSpace` (Delay, Sync), `AuroraVerb` (Hall,
-     `shared/dsp/FdnReverb.h`), `NovaSynth` (Synth), `GrooveKit` (Drums, sample-genaues MIDI),
+     `shared/dsp/FdnReverb.h`), `NovaSynth` (Synth), `GrooveKit` (Drums, sample-genaues MIDI, Sample-Kits mit Hintergrund-Lader, Mixer),
      `PunchComp` (Kompressor, Sidechain, GR-Meter), `Pump` (Song-Position), `TripleSquash` (Multiband),
      `DustBox` (Lo-Fi, Modulation), `SubBoom` (monophon mit eigenem Notenstapel, Glide),
      `HyperSaw` (Unison), `StringPluck` (Physical Modeling, exakte Stimmung),
@@ -116,3 +116,17 @@ Bildschirmfoto per `import -window root`. UI-Texte mit Umlauten immer über `T("
 - Hersteller ist "AudioPlugins" (Manufacturer-Code `Apls`) – nicht ändern.
 - Keine Namen, Logos oder Samples fremder Produkte verwenden. Wünscht der Nutzer "ein X-Plugin"
   (z.B. eines bekannten Herstellers), ein eigenständiges Plugin derselben Gattung mit eigenem Namen bauen.
+- Erlaubt sind frei lizenzierte Community-Samples (CC0 / CC-BY) – Lizenz vorher prüfen, Urheber in
+  `CREDITS.txt`, README und Plugin-Beschreibung nennen. Samples kommerzieller Produkte bleiben verboten.
+
+## Sample-Pakete (Groove Kit)
+
+- Große Samples kommen **nicht ins Git**: `tools/drumsamples/build_samplepack.py --out <ordner>` baut sie aus den
+  Quell-Kits (partieller Git-Klon, nur benötigte Dateien) → `<Kit>/*.flac` + `kit.json`, `CREDITS.txt`, `version.txt`.
+- Die CI (Job „Sample-Paket“) baut das ZIP (`GrooveKit-Samples.zip`, Inhalt direkt im Wurzelordner) bzw. holt es aus
+  dem Cache und legt das dauerhafte Release `samples-v1` an, falls es fehlt. `"samplePack": {"file", "folder", "version"}`
+  in plugin.json verweist darauf. Neue Samples → neue Version N (plugin.json, PACK_VERSION, Release-Name in build.yml).
+- Die App lädt das Paket beim Installieren nach `<Benutzer-Daten>/AudioPlugins/Samples/<folder>`, die Setups
+  bringen es mit (CI lädt es per `gh release download`). Das Plugin sucht zuerst in `APB_SAMPLE_DIR` (Tests).
+- Lokal testen: `APB_SAMPLE_DIR=<pack>/ APB_PARAMS="Kit=Jazz" xvfb-run -a build/PluginTester_artefacts/Release/PluginTester …`
+  (der Tester rendert offline – Groove Kit lädt Kits dann synchron).

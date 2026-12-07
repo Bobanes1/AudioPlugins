@@ -15,10 +15,51 @@ concurrency:
 
 jobs:
   # ---------------------------------------------------------------------------
+  # Sample-Paket fuer Groove Kit: aus dem Cache, aus dem Release samples-v1
+  # oder neu gebaut aus den frei lizenzierten Quell-Kits (tools/drumsamples)
+  # ---------------------------------------------------------------------------
+  samples:
+    name: Sample-Paket
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: samples-zip/GrooveKit-Samples.zip
+          key: groovekit-samples-${{ hashFiles('tools/drumsamples/**') }}
+
+      - name: Aus Release samples-v1 laden
+        id: release
+        if: steps.cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release download samples-v1 -p GrooveKit-Samples.zip -D samples-zip
+
+      - name: Neu bauen
+        if: steps.cache.outputs.cache-hit != 'true' && steps.release.outcome != 'success'
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg python3-numpy
+          python3 tools/drumsamples/build_samplepack.py --out pack --cache "$RUNNER_TEMP/drumsources"
+          mkdir -p samples-zip
+          (cd pack && python3 -m zipfile -c ../samples-zip/GrooveKit-Samples.zip CREDITS.txt version.txt Studio Vintage Jazz)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samples
+          path: samples-zip/GrooveKit-Samples.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  # ---------------------------------------------------------------------------
   # Plugins + Desktop-App fuer Windows, macOS und Linux bauen
   # ---------------------------------------------------------------------------
   build:
     name: Build (${{ matrix.name }})
+    needs: samples
     strategy:
       fail-fast: false
       matrix:
@@ -45,6 +86,14 @@ jobs:
             libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev \
             libgl1-mesa-dev libcurl4-openssl-dev xvfb imagemagick python3-pil
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: samples
+          path: samples-zip
+
+      - name: Sample-Paket entpacken
+        run: python3 -m zipfile -e samples-zip/GrooveKit-Samples.zip samples/GrooveKit
+
       - name: Konfigurieren
         shell: bash
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_args }}
@@ -54,6 +103,8 @@ jobs:
 
       - name: Testen & Screenshots (Linux)
         if: matrix.name == 'linux'
+        env:
+          APB_SAMPLE_DIR: ${{ github.workspace }}/samples/GrooveKit
         run: xvfb-run -a -s "-screen 0 1400x1000x24" python3 scripts/screenshots.py --build-dir build --out screenshots
 
       - name: Inno Setup bereitstellen (Windows)
@@ -67,7 +118,7 @@ jobs:
       - name: Pakete & Setup schnüren
         run: |
           python3 scripts/package.py --build-dir build --out dist --os ${{ matrix.name }}
-          python3 scripts/package_app.py --build-dir build --out dist --os ${{ matrix.name }}
+          python3 scripts/package_app.py --build-dir build --out dist --os ${{ matrix.name }} --samples samples
 
       - uses: actions/upload-artifact@v4
         with:
@@ -110,8 +161,26 @@ jobs:
           name: screenshots
           path: dist
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: samples
+          path: samples-zip
+
+      - name: Release "samples-v1" anlegen (falls noch nicht vorhanden)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if ! gh release view samples-v1 >/dev/null 2>&1; then
+            gh release create samples-v1 samples-zip/GrooveKit-Samples.zip \
+              --target "${{ github.sha }}" \
+              --title "Groove Kit – Sample-Paket v1" \
+              --latest=false \
+              --notes-file .github/samples-release-notes.md
+          fi
+
       - name: Katalog für die App erzeugen
-        run: python3 scripts/build_catalog.py --out dist/catalog.json
+        run: python3 scripts/build_catalog.py --out dist/catalog.json --sample-zip samples-zip/GrooveKit-Samples.zip
 
       - name: Release "latest" ersetzen
         env:

@@ -4,54 +4,648 @@
   "code": "Grvk",
   "type": "instrument",
   "category": "Drums",
-  "vst3Categories": ["Instrument", "Drum"],
-  "version": "1.1.0",
+  "vst3Categories": [
+    "Instrument",
+    "Drum"
+  ],
+  "version": "2.0.0",
   "color": "#ffb74d",
   "tailSeconds": 4,
-  "description": "Drum-Instrument mit 11 Kit-Teilen (Kick, Snare, Rimshot, Clap, Hi-Hats, 6 Toms, Crash, Ride) im General-MIDI-Layout. Drei Kits (Studio, Vintage, Electronic), Raumhall und Bus-Sättigung – funktioniert direkt mit MIDI-Drum-Grooves und Drum-Racks.",
-  "tags": ["Drums", "Schlagzeug", "Groove", "General MIDI", "Drum-Pads"],
+  "description": "Akustisches Drum-Instrument mit echten Multisamples: drei Kits (Studio, Vintage, Jazz) mit bis zu fünf Velocity-Ebenen und Round-Robin pro Trommel, dazu das synthetische Electronic-Kit. Mixer pro Kit-Teil (Pegel, Pan, Tune, Decay, Tone), Glue-Kompressor, Raum, Drive und Humanize – General-MIDI-Belegung für Drum-Grooves. Samples: DRSKit und MuldjordKit von DrumGizmo (CC-BY 4.0), Big Rusty Drums von Karoryfer Samples (CC0).",
+  "tags": [
+    "Drums",
+    "Schlagzeug",
+    "Akustisch",
+    "Multisample",
+    "Groove",
+    "General MIDI",
+    "Drum-Pads"
+  ],
   "layout": [
-    ["kick", "kicktune", "kickdecay", "snare", "snaretune", "snappy"],
-    ["hats", "hatdecay", "toms", "tomtune", "cymbals", "cymdecay"],
-    ["kit", "room", "drive", "volume"]
+    [
+      "kick",
+      "kickpan",
+      "kicktune",
+      "kickdecay",
+      "kicktone",
+      "snare",
+      "snarepan",
+      "snaretune",
+      "snaredecay",
+      "snaretone"
+    ],
+    [
+      "hats",
+      "hatpan",
+      "hattune",
+      "hatdecay",
+      "hattone",
+      "toms",
+      "tompan",
+      "tomtune",
+      "tomdecay",
+      "tomtone"
+    ],
+    [
+      "cymbals",
+      "cympan",
+      "cymtune",
+      "cymdecay",
+      "cymtone",
+      "ride",
+      "ridepan",
+      "ridetune",
+      "ridedecay",
+      "ridetone"
+    ],
+    [
+      "kit",
+      "room",
+      "glue",
+      "drive",
+      "humanize",
+      "snappy",
+      "volume"
+    ]
   ],
   "pads": [
-    {"note": 36, "name": "Kick"},
-    {"note": 38, "name": "Snare"},
-    {"note": 37, "name": "Rim"},
-    {"note": 39, "name": "Clap"},
-    {"note": 42, "name": "HH Closed"},
-    {"note": 46, "name": "HH Open"},
-    {"note": 44, "name": "HH Pedal"},
-    {"note": 50, "name": "Tom Hi"},
-    {"note": 47, "name": "Tom Mid"},
-    {"note": 43, "name": "Tom Floor"},
-    {"note": 49, "name": "Crash"},
-    {"note": 51, "name": "Ride"}
+    {
+      "note": 36,
+      "name": "Kick"
+    },
+    {
+      "note": 38,
+      "name": "Snare"
+    },
+    {
+      "note": 40,
+      "name": "Rimshot"
+    },
+    {
+      "note": 37,
+      "name": "Sidestick"
+    },
+    {
+      "note": 39,
+      "name": "Clap"
+    },
+    {
+      "note": 35,
+      "name": "Kick 2"
+    },
+    {
+      "note": 42,
+      "name": "HH Closed"
+    },
+    {
+      "note": 44,
+      "name": "HH Pedal"
+    },
+    {
+      "note": 46,
+      "name": "HH Open"
+    },
+    {
+      "note": 50,
+      "name": "Tom 1"
+    },
+    {
+      "note": 47,
+      "name": "Tom 2"
+    },
+    {
+      "note": 43,
+      "name": "Tom 3"
+    },
+    {
+      "note": 49,
+      "name": "Crash 1"
+    },
+    {
+      "note": 57,
+      "name": "Crash 2"
+    },
+    {
+      "note": 52,
+      "name": "China"
+    },
+    {
+      "note": 51,
+      "name": "Ride"
+    },
+    {
+      "note": 53,
+      "name": "Ride Bell"
+    },
+    {
+      "note": 59,
+      "name": "Ride 2"
+    }
   ],
   "parameters": [
-    {"id": "kick", "name": "Kick", "type": "float", "min": -36, "max": 6, "default": 0, "unit": "dB", "description": "Lautstärke Bassdrum"},
-    {"id": "kicktune", "name": "Kick Tune", "type": "float", "min": -12, "max": 12, "default": 0, "unit": "st", "description": "Stimmung Bassdrum in Halbtönen"},
-    {"id": "kickdecay", "name": "Kick Decay", "type": "float", "min": 0, "max": 100, "default": 40, "unit": "%", "description": "Ausklingen der Bassdrum (hoch = 808-Boom)"},
-    {"id": "snare", "name": "Snare", "type": "float", "min": -36, "max": 6, "default": 0, "unit": "dB", "description": "Lautstärke Snare, Rimshot und Clap"},
-    {"id": "snaretune", "name": "Snare Tune", "type": "float", "min": -12, "max": 12, "default": 0, "unit": "st", "description": "Stimmung der Snare"},
-    {"id": "snappy", "name": "Snappy", "type": "float", "min": 0, "max": 100, "default": 60, "unit": "%", "description": "Anteil und Länge des Snare-Teppichs"},
-    {"id": "hats", "name": "Hi-Hats", "type": "float", "min": -36, "max": 6, "default": -3, "unit": "dB", "description": "Lautstärke Hi-Hats"},
-    {"id": "hatdecay", "name": "Hat Decay", "type": "float", "min": 0, "max": 100, "default": 50, "unit": "%", "description": "Länge der offenen Hi-Hat"},
-    {"id": "toms", "name": "Toms", "type": "float", "min": -36, "max": 6, "default": 0, "unit": "dB", "description": "Lautstärke Toms"},
-    {"id": "tomtune", "name": "Tom Tune", "type": "float", "min": -12, "max": 12, "default": 0, "unit": "st", "description": "Stimmung aller Toms"},
-    {"id": "cymbals", "name": "Cymbals", "type": "float", "min": -36, "max": 6, "default": -4, "unit": "dB", "description": "Lautstärke Crash und Ride"},
-    {"id": "cymdecay", "name": "Cym Decay", "type": "float", "min": 0, "max": 100, "default": 50, "unit": "%", "description": "Ausklingen der Becken"},
-    {"id": "kit", "name": "Kit", "type": "choice", "choices": ["Studio", "Vintage", "Electronic"], "default": 0, "description": "Grundsound: modernes Studio-Kit, warmes 70er-Kit oder Drum-Machine"},
-    {"id": "room", "name": "Room", "type": "float", "min": 0, "max": 100, "default": 20, "unit": "%", "description": "Raumanteil (Ambience-Mikrofone)"},
-    {"id": "drive", "name": "Drive", "type": "float", "min": 0, "max": 100, "default": 15, "unit": "%", "description": "Sättigung auf dem Drum-Bus"},
-    {"id": "volume", "name": "Volume", "type": "float", "min": -36, "max": 6, "default": -3, "unit": "dB", "description": "Gesamtlautstärke"}
+    {
+      "id": "kick",
+      "name": "Kick",
+      "type": "float",
+      "min": -36,
+      "max": 6,
+      "default": 0,
+      "unit": "dB",
+      "step": 0.1,
+      "description": "Lautstärke Kick"
+    },
+    {
+      "id": "kickpan",
+      "name": "Kick Pan",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "description": "Stereoposition Kick (links/rechts)"
+    },
+    {
+      "id": "kicktune",
+      "name": "Kick Tune",
+      "type": "float",
+      "min": -12,
+      "max": 12,
+      "default": 0,
+      "unit": "st",
+      "step": 0.1,
+      "description": "Stimmung Kick in Halbtönen"
+    },
+    {
+      "id": "kickdecay",
+      "name": "Kick Decay",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "description": "Ausklang Kick (100 % = natürlich, weniger = kürzer)"
+    },
+    {
+      "id": "kicktone",
+      "name": "Kick Tone",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "description": "Klangfarbe Kick: links dunkler, rechts heller"
+    },
+    {
+      "id": "snare",
+      "name": "Snare",
+      "type": "float",
+      "min": -36,
+      "max": 6,
+      "default": 0,
+      "unit": "dB",
+      "step": 0.1,
+      "description": "Lautstärke Snare"
+    },
+    {
+      "id": "snarepan",
+      "name": "Snare Pan",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "description": "Stereoposition Snare (links/rechts)"
+    },
+    {
+      "id": "snaretune",
+      "name": "Snare Tune",
+      "type": "float",
+      "min": -12,
+      "max": 12,
+      "default": 0,
+      "unit": "st",
+      "step": 0.1,
+      "description": "Stimmung Snare in Halbtönen"
+    },
+    {
+      "id": "snaredecay",
+      "name": "Snare Decay",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "description": "Ausklang Snare (100 % = natürlich, weniger = kürzer)"
+    },
+    {
+      "id": "snaretone",
+      "name": "Snare Tone",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "description": "Klangfarbe Snare: links dunkler, rechts heller"
+    },
+    {
+      "id": "hats",
+      "name": "Hi-Hat",
+      "type": "float",
+      "min": -36,
+      "max": 6,
+      "default": -3,
+      "unit": "dB",
+      "step": 0.1,
+      "description": "Lautstärke Hi-Hat"
+    },
+    {
+      "id": "hatpan",
+      "name": "Hi-Hat Pan",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "description": "Stereoposition Hi-Hat (links/rechts)"
+    },
+    {
+      "id": "hattune",
+      "name": "Hi-Hat Tune",
+      "type": "float",
+      "min": -12,
+      "max": 12,
+      "default": 0,
+      "unit": "st",
+      "step": 0.1,
+      "description": "Stimmung Hi-Hat in Halbtönen"
+    },
+    {
+      "id": "hatdecay",
+      "name": "Hi-Hat Decay",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "description": "Ausklang Hi-Hat (100 % = natürlich, weniger = kürzer)"
+    },
+    {
+      "id": "hattone",
+      "name": "Hi-Hat Tone",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "description": "Klangfarbe Hi-Hat: links dunkler, rechts heller"
+    },
+    {
+      "id": "toms",
+      "name": "Toms",
+      "type": "float",
+      "min": -36,
+      "max": 6,
+      "default": 0,
+      "unit": "dB",
+      "step": 0.1,
+      "description": "Lautstärke Toms"
+    },
+    {
+      "id": "tompan",
+      "name": "Toms Pan",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "description": "Stereoposition Toms (links/rechts)"
+    },
+    {
+      "id": "tomtune",
+      "name": "Toms Tune",
+      "type": "float",
+      "min": -12,
+      "max": 12,
+      "default": 0,
+      "unit": "st",
+      "step": 0.1,
+      "description": "Stimmung Toms in Halbtönen"
+    },
+    {
+      "id": "tomdecay",
+      "name": "Toms Decay",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "description": "Ausklang Toms (100 % = natürlich, weniger = kürzer)"
+    },
+    {
+      "id": "tomtone",
+      "name": "Toms Tone",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "description": "Klangfarbe Toms: links dunkler, rechts heller"
+    },
+    {
+      "id": "cymbals",
+      "name": "Crash",
+      "type": "float",
+      "min": -36,
+      "max": 6,
+      "default": -4,
+      "unit": "dB",
+      "step": 0.1,
+      "description": "Lautstärke Crash"
+    },
+    {
+      "id": "cympan",
+      "name": "Crash Pan",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "description": "Stereoposition Crash (links/rechts)"
+    },
+    {
+      "id": "cymtune",
+      "name": "Crash Tune",
+      "type": "float",
+      "min": -12,
+      "max": 12,
+      "default": 0,
+      "unit": "st",
+      "step": 0.1,
+      "description": "Stimmung Crash in Halbtönen"
+    },
+    {
+      "id": "cymdecay",
+      "name": "Crash Decay",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "description": "Ausklang Crash (100 % = natürlich, weniger = kürzer)"
+    },
+    {
+      "id": "cymtone",
+      "name": "Crash Tone",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "description": "Klangfarbe Crash: links dunkler, rechts heller"
+    },
+    {
+      "id": "ride",
+      "name": "Ride",
+      "type": "float",
+      "min": -36,
+      "max": 6,
+      "default": -4,
+      "unit": "dB",
+      "step": 0.1,
+      "description": "Lautstärke Ride"
+    },
+    {
+      "id": "ridepan",
+      "name": "Ride Pan",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "description": "Stereoposition Ride (links/rechts)"
+    },
+    {
+      "id": "ridetune",
+      "name": "Ride Tune",
+      "type": "float",
+      "min": -12,
+      "max": 12,
+      "default": 0,
+      "unit": "st",
+      "step": 0.1,
+      "description": "Stimmung Ride in Halbtönen"
+    },
+    {
+      "id": "ridedecay",
+      "name": "Ride Decay",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "description": "Ausklang Ride (100 % = natürlich, weniger = kürzer)"
+    },
+    {
+      "id": "ridetone",
+      "name": "Ride Tone",
+      "type": "float",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "description": "Klangfarbe Ride: links dunkler, rechts heller"
+    },
+    {
+      "id": "snappy",
+      "name": "Snappy",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 60,
+      "unit": "%",
+      "step": 1,
+      "description": "Snare-Teppich im Electronic-Kit"
+    },
+    {
+      "id": "kit",
+      "name": "Kit",
+      "type": "choice",
+      "choices": [
+        "Studio",
+        "Vintage",
+        "Electronic",
+        "Jazz"
+      ],
+      "default": 0,
+      "description": "Studio und Vintage: akustische Multisample-Kits (DrumGizmo), Jazz: Big Rusty Drums (Karoryfer), Electronic: synthetisiert"
+    },
+    {
+      "id": "room",
+      "name": "Room",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 15,
+      "unit": "%",
+      "step": 1,
+      "description": "Zusätzlicher Raumhall"
+    },
+    {
+      "id": "glue",
+      "name": "Glue",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 25,
+      "unit": "%",
+      "step": 1,
+      "description": "Bus-Kompressor, der das Kit zusammenklebt"
+    },
+    {
+      "id": "drive",
+      "name": "Drive",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "description": "Bus-Sättigung für mehr Druck"
+    },
+    {
+      "id": "humanize",
+      "name": "Humanize",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 30,
+      "unit": "%",
+      "step": 1,
+      "description": "Leichte zufällige Unterschiede in Lautstärke und Tonhöhe pro Schlag"
+    },
+    {
+      "id": "volume",
+      "name": "Volume",
+      "type": "float",
+      "min": -36,
+      "max": 6,
+      "default": -3,
+      "unit": "dB",
+      "step": 0.1,
+      "description": "Gesamtlautstärke"
+    }
   ],
   "presets": [
-    {"name": "Studio Rock", "values": {"kit": 0, "room": 25, "drive": 15}},
-    {"name": "70s Funk", "values": {"kit": 1, "kicktune": -2, "kickdecay": 30, "snaretune": 2, "snappy": 45, "hatdecay": 35, "room": 35, "drive": 30}},
-    {"name": "Boom Bap", "values": {"kit": 1, "kick": 2, "kickdecay": 55, "snaretune": -3, "snappy": 70, "hats": -6, "room": 15, "drive": 45}},
-    {"name": "808 Trap", "values": {"kit": 2, "kickdecay": 90, "kicktune": -3, "snappy": 75, "hatdecay": 25, "room": 10, "drive": 20}},
-    {"name": "Big Room", "values": {"kit": 0, "kickdecay": 50, "toms": 2, "cymdecay": 70, "room": 70, "drive": 25}}
-  ]
+    {
+      "name": "Studio Rock",
+      "values": {
+        "kit": 0,
+        "room": 20,
+        "glue": 35,
+        "drive": 10,
+        "kicktone": 10,
+        "snaretone": 10
+      }
+    },
+    {
+      "name": "70s Funk",
+      "values": {
+        "kit": 1,
+        "room": 10,
+        "glue": 20,
+        "kickdecay": 60,
+        "snaretune": 1.5,
+        "snaredecay": 70,
+        "hatdecay": 80,
+        "tomdecay": 70,
+        "cymdecay": 70
+      }
+    },
+    {
+      "name": "Jazz Club",
+      "values": {
+        "kit": 3,
+        "room": 25,
+        "glue": 10,
+        "kick": -4,
+        "snare": -2,
+        "ride": -1,
+        "humanize": 45,
+        "kicktone": -20
+      }
+    },
+    {
+      "name": "Metal",
+      "values": {
+        "kit": 0,
+        "room": 10,
+        "glue": 60,
+        "drive": 20,
+        "kicktone": 40,
+        "kickdecay": 55,
+        "snaretone": 20,
+        "tomdecay": 75,
+        "snare": 1
+      }
+    },
+    {
+      "name": "Boom Bap",
+      "values": {
+        "kit": 1,
+        "room": 8,
+        "glue": 45,
+        "drive": 35,
+        "kicktune": -2,
+        "kickdecay": 50,
+        "snaretune": -1.5,
+        "snaretone": -25,
+        "hattone": -30,
+        "hatdecay": 60,
+        "humanize": 40
+      }
+    },
+    {
+      "name": "808 Trap",
+      "values": {
+        "kit": 2,
+        "room": 5,
+        "glue": 20,
+        "drive": 10,
+        "kickdecay": 100,
+        "kicktune": -3,
+        "snappy": 80,
+        "hatdecay": 40,
+        "cymdecay": 50,
+        "ridedecay": 50
+      }
+    }
+  ],
+  "meters": [
+    "out",
+    "gr"
+  ],
+  "samplePack": {
+    "file": "GrooveKit-Samples.zip",
+    "folder": "GrooveKit",
+    "version": "1",
+    "size": 53114238
+  }
 }

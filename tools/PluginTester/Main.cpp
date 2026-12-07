@@ -139,8 +139,14 @@ namespace
         };
 
         // optional: ersten Durchlauf als WAV speichern (Umgebungsvariable APB_RENDER_DIR)
-        juce::AudioBuffer<float> recording (2, 400 * bs);
+        juce::AudioBuffer<float> recording (2, 400 * bs), inputRecording (2, 400 * bs);
         const auto renderDir = juce::SystemStats::getEnvironmentVariable ("APB_RENDER_DIR", {});
+
+        // optional: Parameter vor dem Test setzen, z.B. APB_PARAMS="B2 Gain=6;Bell 2=1000" (Anzeigename=Wert)
+        for (auto& assignment : juce::StringArray::fromTokens (juce::SystemStats::getEnvironmentVariable ("APB_PARAMS", {}), ";", {}))
+            for (auto* p : params)
+                if (p->getName (64) == assignment.upToFirstOccurrenceOf ("=", false, false).trim())
+                    p->setValueNotifyingHost (p->getValueForText (assignment.fromFirstOccurrenceOf ("=", false, false).trim()));
 
         Stats total; double rmsSum = 0.0; int blocks = 0;
         for (int pass = 0; pass < 2; ++pass)
@@ -153,6 +159,9 @@ namespace
             for (int block = 0; block < 400; ++block)
             {
                 fillBlock (buf, midi, block, synth, numMainIn, numScIn, sr, rng);
+                if (pass == 0)
+                    for (int ch = 0; ch < 2; ++ch)
+                        inputRecording.copyFrom (ch, block * bs, buf, juce::jmin (ch, buf.getNumChannels() - 1), 0, bs);
                 inst->processBlock (buf, midi);
                 if (pass == 0)
                     for (int ch = 0; ch < 2; ++ch)
@@ -163,14 +172,21 @@ namespace
 
         if (renderDir.isNotEmpty())
         {
-            const auto file = juce::File (renderDir).getChildFile (inst->getName().removeCharacters (" ") + ".wav");
-            file.getParentDirectory().createDirectory();
-            file.deleteFile();
-            juce::WavAudioFormat wav;
-            std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::FileOutputStream> (file);
-            const auto options = juce::AudioFormatWriterOptions().withSampleRate (sr).withNumChannels (2).withBitsPerSample (24);
-            if (auto out = wav.createWriterFor (stream, options))
-                out->writeFromAudioSampleBuffer (recording, 0, recording.getNumSamples());
+            // Ausgang und (bei Effekten) Eingang des ersten Durchlaufs, zum Nachmessen von Frequenzgaengen
+            auto writeWav = [&] (const juce::AudioBuffer<float>& data, const juce::String& suffix)
+            {
+                const auto file = juce::File (renderDir).getChildFile (inst->getName().removeCharacters (" ") + suffix + ".wav");
+                file.getParentDirectory().createDirectory();
+                file.deleteFile();
+                juce::WavAudioFormat wav;
+                std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::FileOutputStream> (file);
+                const auto options = juce::AudioFormatWriterOptions().withSampleRate (sr).withNumChannels (2).withBitsPerSample (24);
+                if (auto out = wav.createWriterFor (stream, options))
+                    out->writeFromAudioSampleBuffer (data, 0, data.getNumSamples());
+            };
+            writeWav (recording, {});
+            if (! synth)
+                writeWav (inputRecording, "-in");
         }
 
         total.rms = rmsSum / juce::jmax (1, blocks);

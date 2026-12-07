@@ -1,0 +1,37 @@
+{
+  "id": "GlitchLab",
+  "name": "Glitch Lab",
+  "code": "Glit",
+  "type": "effect",
+  "category": "Creative",
+  "vst3Categories": ["Fx"],
+  "version": "1.0.0",
+  "color": "#b388ff",
+  "tailSeconds": 0,
+  "description": "Taktgenaue Stutter- und Glitch-Effekte: Repeat (mit Tonhöhe pro Wiederholung), Reverse, Tape Stop und Trance-Gate. Per Schalter (automatisierbar) oder per Zufall im Auto-Modus – mit Filter-Sweep für Breaks, Fills und Übergänge.",
+  "tags": ["Glitch", "Stutter", "Tape Stop", "Reverse", "Gate", "Kreativ"],
+  "layout": [
+    ["mode", "active", "auto", "length", "rate"],
+    ["pitch", "gate", "filter", "mix", "output"]
+  ],
+  "parameters": [
+    {"id": "mode", "name": "Mode", "type": "choice", "choices": ["Repeat", "Reverse", "Tape Stop", "Trance Gate", "Zufall"], "default": 0, "description": "Art des Glitches (Zufall wählt bei jedem Auslösen neu)"},
+    {"id": "active", "name": "Active", "type": "bool", "default": false, "description": "Glitch an – am besten in der DAW automatisieren"},
+    {"id": "auto", "name": "Auto", "type": "float", "min": 0, "max": 100, "default": 0, "unit": "%", "description": "Wahrscheinlichkeit, dass am Ende eines Taktes automatisch ein Glitch kommt"},
+    {"id": "length", "name": "Length", "type": "choice", "choices": ["1 Beat", "2 Beats", "4 Beats"], "default": 0, "description": "Dauer eines Auto-Glitches am Taktende (und Dauer des Tape Stops)"},
+    {"id": "rate", "name": "Rate", "type": "choice", "choices": ["1/4", "1/8", "1/16", "1/32", "1/64"], "default": 2, "description": "Länge der wiederholten Stücke bzw. Gate-Raster"},
+    {"id": "pitch", "name": "Pitch", "type": "float", "min": -12, "max": 12, "default": 0, "unit": "st", "step": 0.1, "description": "Tonhöhenänderung pro Wiederholung (Repeat) – positiv = Riser"},
+    {"id": "gate", "name": "Gate", "type": "float", "min": 10, "max": 100, "default": 100, "unit": "%", "step": 1, "description": "Hörbarer Anteil jedes Stücks – kleiner = abgehackter"},
+    {"id": "filter", "name": "Filter", "type": "float", "min": -100, "max": 100, "default": 0, "unit": "%", "description": "Filter-Sweep während des Glitches: links Tiefpass, rechts Hochpass"},
+    {"id": "mix", "name": "Mix", "type": "float", "min": 0, "max": 100, "default": 100, "unit": "%", "description": "Anteil des Glitch-Signals während eines Glitches"},
+    {"id": "output", "name": "Output", "type": "float", "min": -24, "max": 12, "default": 0, "unit": "dB", "step": 0.1, "description": "Ausgangslautstärke"}
+  ],
+  "presets": [
+    {"name": "Stutter 1/16", "values": {"mode": 0, "auto": 50, "length": 0, "rate": 2}},
+    {"name": "Riser Fill", "values": {"mode": 0, "auto": 60, "length": 1, "rate": 3, "pitch": 2, "filter": 50}},
+    {"name": "Reverse Ends", "values": {"mode": 1, "auto": 45, "length": 0, "rate": 1}},
+    {"name": "Tape Stop", "values": {"mode": 2, "auto": 35, "length": 1, "filter": -40}},
+    {"name": "Trance Gate", "values": {"mode": 3, "auto": 100, "length": 2, "rate": 2, "gate": 60}},
+    {"name": "Chaos", "values": {"mode": 4, "auto": 80, "length": 0, "rate": 4, "pitch": -3, "gate": 70, "filter": -30}}
+  ]
+}

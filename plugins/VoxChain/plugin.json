@@ -1,0 +1,40 @@
+{
+  "id": "VoxChain",
+  "name": "Vox Chain",
+  "code": "Voxc",
+  "type": "effect",
+  "category": "Vocals",
+  "vst3Categories": ["Fx", "Dynamics"],
+  "version": "1.0.0",
+  "color": "#f06292",
+  "tailSeconds": 4,
+  "description": "Komplette Vocal-Kette in einem Plugin: Gate, Low Cut, Klang-EQ (Body, Presence, Air), Kompressor, De-Esser, warme Sättigung sowie Delay und Plate-Hall im Songtempo. Für Rap, Gesang und Sprache – in Sekunden zum fertigen Vocal-Sound.",
+  "tags": ["Vocals", "Gesang", "Rap", "De-Esser", "Kompressor", "Channel Strip"],
+  "meters": ["in", "out", "gr"],
+  "layout": [
+    ["gate", "lowcut", "body", "presence", "air", "warmth"],
+    ["comp", "deess", "delay", "delaytime", "reverb", "output"]
+  ],
+  "parameters": [
+    {"id": "gate", "name": "Gate", "type": "float", "min": -80, "max": -20, "default": -80, "unit": "dB", "step": 0.1, "description": "Unterdrückt Raumgeräusche und Atmer unterhalb dieses Pegels (ganz links = aus)"},
+    {"id": "lowcut", "name": "Low Cut", "type": "float", "min": 20, "max": 400, "default": 80, "unit": "Hz", "centre": 100, "description": "Entfernt Rumpeln und Plopp-Laute unterhalb dieser Frequenz"},
+    {"id": "body", "name": "Body", "type": "float", "min": -12, "max": 12, "default": 0, "unit": "dB", "step": 0.1, "description": "Wärme und Fülle um 200 Hz (negativ = weniger Mulm)"},
+    {"id": "presence", "name": "Presence", "type": "float", "min": -12, "max": 12, "default": 2, "unit": "dB", "step": 0.1, "description": "Verständlichkeit und Durchsetzung um 4 kHz"},
+    {"id": "air", "name": "Air", "type": "float", "min": -12, "max": 12, "default": 2, "unit": "dB", "step": 0.1, "description": "Luftige Höhen ab 12 kHz"},
+    {"id": "warmth", "name": "Warmth", "type": "float", "min": 0, "max": 100, "default": 20, "unit": "%", "description": "Analoge Sättigung (2x Oversampling) für Dichte und Glanz"},
+    {"id": "comp", "name": "Comp", "type": "float", "min": 0, "max": 100, "default": 40, "unit": "%", "description": "Kompression in einem Regler: mehr = gleichmäßiger und präsenter"},
+    {"id": "deess", "name": "De-Ess", "type": "float", "min": 0, "max": 100, "default": 30, "unit": "%", "description": "Dämpft scharfe S- und Zischlaute"},
+    {"id": "delay", "name": "Delay", "type": "float", "min": 0, "max": 100, "default": 0, "unit": "%", "description": "Anteil des Ping-Pong-Delays"},
+    {"id": "delaytime", "name": "Delay Time", "type": "choice", "choices": ["1/8", "1/4", "1/8 punktiert", "1/2"], "default": 1, "description": "Delay-Zeit im Songtempo"},
+    {"id": "reverb", "name": "Reverb", "type": "float", "min": 0, "max": 100, "default": 15, "unit": "%", "description": "Anteil des Plate-Halls"},
+    {"id": "output", "name": "Output", "type": "float", "min": -18, "max": 12, "default": 0, "unit": "dB", "step": 0.1, "description": "Ausgangslautstärke"}
+  ],
+  "presets": [
+    {"name": "Rap Upfront", "values": {"gate": -55, "lowcut": 100, "body": -1, "presence": 4, "air": 3, "warmth": 35, "comp": 70, "deess": 45, "delay": 8, "delaytime": 1, "reverb": 6}},
+    {"name": "Pop Lead", "values": {"gate": -60, "lowcut": 90, "presence": 3, "air": 4, "warmth": 20, "comp": 55, "deess": 40, "delay": 15, "delaytime": 1, "reverb": 22}},
+    {"name": "R&B Smooth", "values": {"lowcut": 80, "body": 2, "presence": 1, "air": 5, "warmth": 30, "comp": 50, "deess": 50, "delay": 18, "delaytime": 2, "reverb": 30}},
+    {"name": "Podcast", "values": {"gate": -50, "lowcut": 90, "body": 1, "presence": 3, "air": 1, "warmth": 10, "comp": 65, "deess": 35, "delay": 0, "reverb": 0}},
+    {"name": "Ballade", "values": {"lowcut": 70, "body": 1, "presence": 2, "air": 3, "warmth": 15, "comp": 35, "deess": 30, "delay": 12, "delaytime": 3, "reverb": 45}},
+    {"name": "Lo-Fi Vocal", "values": {"lowcut": 250, "body": -3, "presence": 6, "air": -8, "warmth": 70, "comp": 60, "deess": 20, "delay": 20, "delaytime": 0, "reverb": 12}}
+  ]
+}

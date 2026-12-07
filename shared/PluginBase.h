@@ -86,6 +86,17 @@ namespace apb
 
         bool isInstrument() const noexcept { return instrument; }
 
+        //==============================================================================
+        // Grafik-Anzeige ("display": "eq" in plugin.json)
+        /** Frequenzgang in dB bei hz, fuer die Kurvenanzeige (Message-Thread). */
+        virtual float getResponseDb (float hz) const { juce::ignoreUnused (hz); return 0.0f; }
+        /** Spektrum-Analyse: Editor schaltet die Aufzeichnung des Ausgangs ein/aus. */
+        void setAnalyserEnabled (bool on) noexcept { analyserEnabled.store (on, std::memory_order_relaxed); }
+        static constexpr int analyserSize = 4096;
+        /** Kopiert die letzten n Ausgangs-Samples (Mono) nach dest (n <= analyserSize). */
+        void copyAnalyserData (float* dest, int n) const noexcept;
+        double getCurrentSampleRate() const noexcept { return currentSampleRate.load(); }
+
         juce::AudioProcessorValueTreeState apvts;
 
         /** Bildschirm-Keyboard / Drum-Pads (nur Instrumente) - wird in processBlock eingemischt. */
@@ -129,6 +140,11 @@ namespace apb
 
         const juce::AudioBuffer<float>* currentSidechain = nullptr;
         std::atomic<float> inputPeak { 0.0f }, outputPeak { 0.0f }, gainReductionDb { 0.0f };
+
+        std::array<float, analyserSize> analyserBuffer {};
+        std::atomic<int> analyserWrite { 0 };
+        std::atomic<bool> analyserEnabled { false };
+        std::atomic<double> currentSampleRate { 44100.0 };
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginBase)
     };

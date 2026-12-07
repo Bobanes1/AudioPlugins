@@ -199,6 +199,7 @@ namespace apb
 
     void PluginBase::prepareToPlay (double sampleRate, int samplesPerBlock)
     {
+        currentSampleRate.store (sampleRate);
         prepare (sampleRate, samplesPerBlock);
     }
 
@@ -254,6 +255,31 @@ namespace apb
 
         storeMax (outputPeak, peakOf (main, main.getNumChannels()));
         currentSidechain = nullptr;
+
+        // Spektrum-Analyse (nur wenn ein Editor mit Anzeige offen ist)
+        if (analyserEnabled.load (std::memory_order_relaxed) && main.getNumChannels() > 0)
+        {
+            const int numCh = main.getNumChannels();
+            const auto gain = 1.0f / (float) numCh;
+            int w = analyserWrite.load (std::memory_order_relaxed);
+            for (int i = 0; i < main.getNumSamples(); ++i)
+            {
+                float m = 0.0f;
+                for (int ch = 0; ch < numCh; ++ch)
+                    m += main.getSample (ch, i);
+                analyserBuffer[(size_t) w] = m * gain;
+                w = (w + 1) & (analyserSize - 1);
+            }
+            analyserWrite.store (w, std::memory_order_release);
+        }
+    }
+
+    void PluginBase::copyAnalyserData (float* dest, int n) const noexcept
+    {
+        n = juce::jlimit (0, analyserSize, n);
+        const int w = analyserWrite.load (std::memory_order_acquire);
+        for (int i = 0; i < n; ++i)
+            dest[i] = analyserBuffer[(size_t) ((w - n + i) & (analyserSize - 1))];
     }
 
     juce::AudioProcessorEditor* PluginBase::createEditor()

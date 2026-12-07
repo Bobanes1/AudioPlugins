@@ -1,0 +1,46 @@
+{
+  "id": "ClearEQ",
+  "name": "Clear EQ",
+  "code": "Clea",
+  "type": "effect",
+  "category": "EQ",
+  "vst3Categories": ["Fx", "EQ"],
+  "version": "1.0.0",
+  "color": "#5aa9ff",
+  "display": "eq",
+  "description": "Präziser 7-Band-Equalizer mit Frequenzkurve und Live-Spektrum: Low Cut und High Cut (12/24/48 dB/Okt), Low- und High-Shelf sowie drei vollparametrische Glocken. Das Werkzeug für jeden Mix – Bässe aufräumen, Vocals nach vorn holen, Höhen öffnen.",
+  "tags": ["EQ", "Equalizer", "Mixing", "Mastering", "Spektrum"],
+  "layout": [
+    ["lcslope", "lcfreq", "lsfreq", "lsgain", "hsfreq", "hsgain"],
+    ["b1freq", "b1gain", "b1q", "b2freq", "b2gain", "b2q"],
+    ["b3freq", "b3gain", "b3q", "hcfreq", "hcslope", "output"]
+  ],
+  "parameters": [
+    {"id": "lcslope", "name": "Low Cut", "type": "choice", "choices": ["Aus", "12 dB/Okt", "24 dB/Okt", "48 dB/Okt"], "default": 0, "description": "Hochpass gegen Rumpeln und Mulm – Steilheit oder aus"},
+    {"id": "lcfreq", "name": "LC Freq", "type": "float", "min": 20, "max": 1000, "default": 30, "unit": "Hz", "centre": 100, "description": "Grenzfrequenz des Low Cut"},
+    {"id": "lsfreq", "name": "Low Shelf", "type": "float", "min": 30, "max": 1000, "default": 100, "unit": "Hz", "centre": 150, "description": "Frequenz des Bass-Kuhschwanzfilters"},
+    {"id": "lsgain", "name": "LS Gain", "type": "float", "min": -18, "max": 18, "default": 0, "unit": "dB", "step": 0.1, "description": "Bässe anheben oder absenken"},
+    {"id": "hsfreq", "name": "High Shelf", "type": "float", "min": 1000, "max": 18000, "default": 10000, "unit": "Hz", "centre": 6000, "description": "Frequenz des Höhen-Kuhschwanzfilters"},
+    {"id": "hsgain", "name": "HS Gain", "type": "float", "min": -18, "max": 18, "default": 0, "unit": "dB", "step": 0.1, "description": "Höhen anheben (Air) oder absenken"},
+    {"id": "b1freq", "name": "Bell 1", "type": "float", "min": 40, "max": 2000, "default": 250, "unit": "Hz", "centre": 300, "description": "Frequenz Glocke 1 (Bässe/untere Mitten)"},
+    {"id": "b1gain", "name": "B1 Gain", "type": "float", "min": -18, "max": 18, "default": 0, "unit": "dB", "step": 0.1, "description": "Anhebung/Absenkung Glocke 1"},
+    {"id": "b1q", "name": "B1 Q", "type": "float", "min": 0.1, "max": 10, "default": 1, "centre": 1, "step": 0.01, "description": "Breite Glocke 1 (klein = breit)"},
+    {"id": "b2freq", "name": "Bell 2", "type": "float", "min": 200, "max": 8000, "default": 1000, "unit": "Hz", "centre": 1500, "description": "Frequenz Glocke 2 (Mitten)"},
+    {"id": "b2gain", "name": "B2 Gain", "type": "float", "min": -18, "max": 18, "default": 0, "unit": "dB", "step": 0.1, "description": "Anhebung/Absenkung Glocke 2"},
+    {"id": "b2q", "name": "B2 Q", "type": "float", "min": 0.1, "max": 10, "default": 1, "centre": 1, "step": 0.01, "description": "Breite Glocke 2"},
+    {"id": "b3freq", "name": "Bell 3", "type": "float", "min": 1000, "max": 18000, "default": 4000, "unit": "Hz", "centre": 5000, "description": "Frequenz Glocke 3 (Präsenz/Höhen)"},
+    {"id": "b3gain", "name": "B3 Gain", "type": "float", "min": -18, "max": 18, "default": 0, "unit": "dB", "step": 0.1, "description": "Anhebung/Absenkung Glocke 3"},
+    {"id": "b3q", "name": "B3 Q", "type": "float", "min": 0.1, "max": 10, "default": 1, "centre": 1, "step": 0.01, "description": "Breite Glocke 3"},
+    {"id": "hcfreq", "name": "HC Freq", "type": "float", "min": 1000, "max": 22000, "default": 20000, "unit": "Hz", "centre": 8000, "description": "Grenzfrequenz des High Cut"},
+    {"id": "hcslope", "name": "High Cut", "type": "choice", "choices": ["Aus", "12 dB/Okt", "24 dB/Okt", "48 dB/Okt"], "default": 0, "description": "Tiefpass gegen Zischeln und Härte – Steilheit oder aus"},
+    {"id": "output", "name": "Output", "type": "float", "min": -18, "max": 18, "default": 0, "unit": "dB", "step": 0.1, "description": "Ausgangslautstärke"}
+  ],
+  "presets": [
+    {"name": "Vocal Clarity", "values": {"lcslope": 2, "lcfreq": 90, "b1freq": 300, "b1gain": -3, "b1q": 1.2, "b3freq": 3500, "b3gain": 2.5, "b3q": 0.9, "hsfreq": 11000, "hsgain": 3}},
+    {"name": "Kick Punch", "values": {"lcslope": 1, "lcfreq": 30, "lsfreq": 60, "lsgain": 3, "b1freq": 350, "b1gain": -5, "b1q": 1.5, "b3freq": 3500, "b3gain": 4, "b3q": 1.4}},
+    {"name": "Bass Tight", "values": {"lcslope": 2, "lcfreq": 35, "lsfreq": 90, "lsgain": 2, "b1freq": 220, "b1gain": -3, "b2freq": 800, "b2gain": 2, "b2q": 1.2, "hcslope": 1, "hcfreq": 6000}},
+    {"name": "Air & Shine", "values": {"hsfreq": 9000, "hsgain": 4, "b3freq": 5000, "b3gain": 1.5, "b3q": 0.7}},
+    {"name": "Telefon", "values": {"lcslope": 3, "lcfreq": 400, "hcslope": 3, "hcfreq": 3200, "b2freq": 1500, "b2gain": 6, "b2q": 1.2, "output": -2}},
+    {"name": "Master Smile", "values": {"lcslope": 1, "lcfreq": 25, "lsfreq": 80, "lsgain": 1.5, "b2freq": 2500, "b2gain": -1, "b2q": 0.6, "hsfreq": 12000, "hsgain": 1.5}}
+  ]
+}

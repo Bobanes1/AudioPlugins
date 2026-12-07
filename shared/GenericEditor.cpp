@@ -224,6 +224,105 @@ namespace apb
         int holdFrames = 0;
     };
 
+
+    //==============================================================================
+    /** Frequenzgang-Kurve + Live-Spektrum (fuer EQs). */
+    class GenericEditor::ResponseDisplay : public juce::Component
+    {
+    public:
+        ResponseDisplay (PluginBase& p, juce::Colour c) : proc (p), accent (c)
+        {
+            proc.setAnalyserEnabled (true);
+            smoothed.fill (-120.0f);
+        }
+        ~ResponseDisplay() override { proc.setAnalyserEnabled (false); }
+
+        void update()
+        {
+            // FFT der letzten Ausgangs-Samples, mit Hann-Fenster, langsam abfallend geglaettet
+            proc.copyAnalyserData (fftData.data(), fftSize);
+            window.multiplyWithWindowingTable (fftData.data(), (size_t) fftSize);
+            std::fill (fftData.begin() + fftSize, fftData.end(), 0.0f);
+            fft.performFrequencyOnlyForwardTransform (fftData.data());
+            const auto norm = 4.0f / (float) fftSize;
+            for (int i = 0; i < fftSize / 2; ++i)
+            {
+                const auto db = juce::Decibels::gainToDecibels (fftData[(size_t) i] * norm, -120.0f);
+                auto& sm = smoothed[(size_t) i];
+                sm = db > sm ? db : sm + 0.25f * (db - sm);
+            }
+            repaint();
+        }
+
+        void paint (juce::Graphics& g) override
+        {
+            auto r = getLocalBounds().toFloat();
+            g.setColour (Colours::panel);
+            g.fillRoundedRectangle (r, 12.0f);
+            r = r.reduced (10.0f, 8.0f);
+
+            const auto xFor = [r] (float hz) { return r.getX() + r.getWidth() * std::log (hz / 20.0f) / std::log (1000.0f); };
+            const auto yForDb = [r] (float db) { return r.getCentreY() - db / 36.0f * r.getHeight(); };       // +-18 dB
+            const auto yForSpec = [r] (float db) { return r.getBottom() - (db + 90.0f) / 90.0f * r.getHeight(); }; // -90..0 dBFS
+
+            // Raster
+            g.setFont (juce::Font (juce::FontOptions (10.0f)));
+            for (float hz : { 50.0f, 100.0f, 200.0f, 500.0f, 1000.0f, 2000.0f, 5000.0f, 10000.0f })
+            {
+                const auto x = xFor (hz);
+                g.setColour (Colours::panelLight.withAlpha (0.6f));
+                g.drawVerticalLine ((int) x, r.getY(), r.getBottom());
+                g.setColour (Colours::textDim.withAlpha (0.7f));
+                g.drawText (hz >= 1000.0f ? juce::String ((int) (hz / 1000.0f)) + "k" : juce::String ((int) hz),
+                            (int) x + 3, (int) r.getBottom() - 14, 40, 12, juce::Justification::left);
+            }
+            for (float db : { -12.0f, -6.0f, 0.0f, 6.0f, 12.0f })
+            {
+                const auto y = yForDb (db);
+                g.setColour (Colours::panelLight.withAlpha (std::abs (db) < 0.5f ? 1.0f : 0.5f));
+                g.drawHorizontalLine ((int) y, r.getX(), r.getRight());
+                g.setColour (Colours::textDim.withAlpha (0.7f));
+                g.drawText ((db > 0 ? "+" : "") + juce::String ((int) db), (int) r.getRight() - 30, (int) y - 12, 28, 12,
+                            juce::Justification::right);
+            }
+
+            // Spektrum
+            const auto sr = (float) proc.getCurrentSampleRate();
+            juce::Path spec;
+            spec.startNewSubPath (r.getX(), r.getBottom());
+            for (int px = 0; px <= (int) r.getWidth(); px += 2)
+            {
+                const auto hz = 20.0f * std::pow (1000.0f, (float) px / r.getWidth());
+                const auto bin = juce::jlimit (1, fftSize / 2 - 1, (int) (hz / sr * (float) fftSize));
+                spec.lineTo (r.getX() + (float) px, juce::jlimit (r.getY(), r.getBottom(), yForSpec (smoothed[(size_t) bin])));
+            }
+            spec.lineTo (r.getRight(), r.getBottom());
+            spec.closeSubPath();
+            g.setColour (accent.withAlpha (0.16f));
+            g.fillPath (spec);
+
+            // Frequenzgang
+            juce::Path curve;
+            for (int px = 0; px <= (int) r.getWidth(); px += 2)
+            {
+                const auto hz = 20.0f * std::pow (1000.0f, (float) px / r.getWidth());
+                const auto y = juce::jlimit (r.getY(), r.getBottom(), yForDb (proc.getResponseDb (hz)));
+                if (px == 0) curve.startNewSubPath (r.getX(), y);
+                else         curve.lineTo (r.getX() + (float) px, y);
+            }
+            g.setColour (accent);
+            g.strokePath (curve, juce::PathStrokeType (2.2f, juce::PathStrokeType::curved));
+        }
+
+    private:
+        static constexpr int fftOrder = 12, fftSize = 1 << fftOrder;
+        PluginBase& proc;
+        juce::Colour accent;
+        juce::dsp::FFT fft { fftOrder };
+        juce::dsp::WindowingFunction<float> window { (size_t) fftSize, juce::dsp::WindowingFunction<float>::hann };
+        std::array<float, 2 * fftSize> fftData {};
+        std::array<float, fftSize / 2> smoothed {};
+    };
     //==============================================================================
     GenericEditor::GenericEditor (PluginBase& p)
         : juce::AudioProcessorEditor (p),
@@ -306,6 +405,12 @@ namespace apb
         addAndMakeVisible (presetBox);
         rebuildPresetMenu();
 
+        if (spec.getProperty ("display", "").toString() == "eq")
+        {
+            display = std::make_unique<ResponseDisplay> (proc, lnf.accent);
+            addAndMakeVisible (*display);
+        }
+
         size_t maxCols = 3;
         for (auto& r : rows)
             maxCols = juce::jmax (maxCols, r.size());
@@ -313,6 +418,8 @@ namespace apb
         const int metersTotal = meters.isEmpty() ? 0 : meters.size() * meterW + 16;
         int width  = juce::jmax (560, (int) maxCols * cellW + 2 * margin + metersTotal);
         int height = headerH + (int) juce::jmax ((size_t) 1, rows.size()) * cellH + footerH + 10;
+        if (display != nullptr)
+            height += displayH + 10;
 
         if (auto* padSpecs = spec["pads"].getArray(); proc.isInstrument() && padSpecs != nullptr && ! padSpecs->isEmpty())
         {
@@ -342,6 +449,7 @@ namespace apb
     GenericEditor::~GenericEditor()
     {
         stopTimer();
+        display.reset();
         controls.clear();
         setLookAndFeel (nullptr);
     }
@@ -352,6 +460,8 @@ namespace apb
         const auto in = proc.takeInputPeak(), out = proc.takeOutputPeak(), gr = proc.getGainReduction();
         for (auto* m : meters)
             m->setValue (m->kind == Meter::Kind::input ? in : m->kind == Meter::Kind::output ? out : gr);
+        if (display != nullptr)
+            display->update();
 
         // Preset-Anzeige nachfuehren (z.B. wenn der Host das Programm wechselt)
         if (presetBox.getText() != proc.getCurrentPresetName() && ! presetBox.isPopupActive())
@@ -452,6 +562,8 @@ namespace apb
             area.removeFromBottom (keyboardH + 10);
         if (! pads.isEmpty())
             area.removeFromBottom (((pads.size() + padsPerRow - 1) / padsPerRow) * padH + 10);
+        if (display != nullptr)
+            area.removeFromTop (displayH + 10);
         return area;
     }
 
@@ -518,6 +630,12 @@ namespace apb
             const int padW = padArea.getWidth() / padsPerRow;
             for (int i = 0; i < pads.size(); ++i)
                 pads[i]->setBounds (padArea.getX() + (i % padsPerRow) * padW, padArea.getY() + (i / padsPerRow) * padH, padW, padH);
+        }
+
+        if (display != nullptr)
+        {
+            display->setBounds (full.removeFromTop (displayH).expanded (8, 0));
+            full.removeFromTop (10);
         }
 
         auto area = full;

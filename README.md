@@ -29,11 +29,16 @@ auch wieder entfernen.
 | **Punch Comp** | Effekt · Dynamics | Kompressor mit Clean/Opto/Vintage, Soft-Knee, Sidechain, Auto-Makeup, GR-Anzeige |
 | **Pump** | Effekt · Modulation | Volume-Shaper für Sidechain-Pumpen im Songtempo oder per Sidechain-Kick |
 | **Triple Squash** | Effekt · Dynamics | Drei-Band-Kompressor mit Aufwärts- und Abwärtskompression |
+| **Clear EQ** | Effekt · EQ | 7-Band-EQ (Low/High Cut bis 48 dB/Okt, Shelves, 3 Bells) mit Kurve und Live-Spektrum |
+| **Vox Chain** | Effekt · Vocals | Vocal-Kette: Gate, Low Cut, EQ, Kompressor, De-Esser, Sättigung, Delay- und Plate-Send |
+| **Glitch Lab** | Effekt · Kreativ | Taktgenaue Stutter, Reverse, Tape Stop und Trance-Gate – per Schalter oder Zufall |
 | **Dust Box** | Effekt · Lo-Fi | Bitcrusher, Downsampling, Wow & Flutter, Vinyl-Knistern, Telefon/Radio-Filter |
 | **Groove Kit** | Instrument · Drums | Drum-Kit mit 11 Teilen im General-MIDI-Layout, 3 Kits, Pads, Raum & Bus-Sättigung |
 | **Nova Synth** | Instrument · Synth | Polyphoner Zwei-Oszillator-Synth mit Filter & ADSR |
 | **Hyper Saw** | Instrument · Synth | Supersaw mit bis zu 7 Sägezähnen pro Stimme, Stereo-Spread, Sub, Filter |
 | **Sub Boom** | Instrument · Bass | Monophoner 808-Bass mit Glide, Pitch-Hüllkurve, Drive und Click |
+| **Prism FM** | Instrument · Synth | 4-Operator-FM-Synth mit 8 Algorithmen: E-Piano, Glocken, Bässe, Brass |
+| **Halo Pad** | Instrument · Synth | Flächen-Synth mit morphenden Wavetables, Unison, Filterbewegung, Chorus und Hall |
 | **String Pluck** | Instrument · Physical Modeling | Gezupfte Saiten (Gitarre, Harfe, Koto) – ganz ohne Samples |
 
 Alle Plugins haben **Werks-Presets** (eigene Presets lassen sich speichern) und **Pegelanzeigen**. Punch Comp und Pump besitzen einen **Sidechain-Eingang** – in der DAW einfach

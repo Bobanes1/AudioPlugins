@@ -11,6 +11,7 @@ namespace apb
         - optional "layout": [["a","b"],["c"]] legt die Reihen fest
         - Preset-Leiste (Werks-Presets aus "presets" + eigene Presets)
         - Pegelanzeigen ("meters": ["in","out","gr"], Standard: Effekt in/out, Instrument out)
+        - "display": "eq" zeigt Frequenzgang (getResponseDb) und Live-Spektrum ueber den Reglern
         - Instrumente: Bildschirm-Keyboard oder Drum-Pads ("pads": [{"note":36,"name":"Kick"}, ...])
     */
     class GenericEditor : public juce::AudioProcessorEditor,
@@ -27,6 +28,7 @@ namespace apb
         class ParamControl;
         class PadButton;
         class Meter;
+        class ResponseDisplay;
 
         void timerCallback() override;
         void rebuildPresetMenu();
@@ -42,6 +44,7 @@ namespace apb
         std::unique_ptr<juce::MidiKeyboardComponent> keyboard;
         juce::OwnedArray<PadButton> pads;
         juce::OwnedArray<Meter> meters;
+        std::unique_ptr<ResponseDisplay> display;
         int padsPerRow = 6;
 
         juce::ComboBox presetBox;
@@ -51,7 +54,8 @@ namespace apb
         juce::String title, subtitle;
 
         static constexpr int cellW = 112, cellH = 136, headerH = 82, footerH = 26, margin = 20,
-                             keyboardH = 70, padH = 54, meterW = 18, presetBarW = 330;
+                             keyboardH = 70, padH = 54, meterW = 18, presetBarW = 330,
+                             displayH = 190;
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GenericEditor)
     };

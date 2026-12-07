@@ -1,0 +1,350 @@
+{
+  "id": "HaloPad",
+  "name": "Halo Pad",
+  "code": "Halo",
+  "type": "instrument",
+  "category": "Synth",
+  "vst3Categories": [
+    "Instrument",
+    "Synth"
+  ],
+  "version": "1.0.0",
+  "color": "#ffb74d",
+  "tailSeconds": 6,
+  "description": "Flächen-Synthesizer für atmosphärische Pads: zwei morphende Wavetable-Oszillatoren (Saw, Square, Formant, Glas) mit Unison, Rauschen, sich langsam bewegendem Filter sowie eingebautem Chorus und großem Hall.",
+  "tags": [
+    "Pad",
+    "Ambient",
+    "Wavetable",
+    "Synth",
+    "Atmosphäre",
+    "Fläche"
+  ],
+  "meters": [
+    "out"
+  ],
+  "layout": [
+    [
+      "posa",
+      "posb",
+      "tuneb",
+      "balance",
+      "morph",
+      "air"
+    ],
+    [
+      "unison",
+      "detune",
+      "cutoff",
+      "resonance",
+      "motion"
+    ],
+    [
+      "attack",
+      "decay",
+      "sustain",
+      "release",
+      "space",
+      "volume"
+    ]
+  ],
+  "parameters": [
+    {
+      "id": "posa",
+      "name": "Wave A",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 10,
+      "unit": "%",
+      "description": "Wellenform von Oszillator A: Saw > Square > Formant (Ah) > Glas"
+    },
+    {
+      "id": "posb",
+      "name": "Wave B",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 70,
+      "unit": "%",
+      "description": "Wellenform von Oszillator B: Saw > Square > Formant (Ah) > Glas"
+    },
+    {
+      "id": "tuneb",
+      "name": "Tune B",
+      "type": "float",
+      "min": -24,
+      "max": 24,
+      "default": 12,
+      "unit": "st",
+      "description": "Tonhöhe von Oszillator B in Halbtönen",
+      "step": 1
+    },
+    {
+      "id": "balance",
+      "name": "Balance",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 40,
+      "unit": "%",
+      "description": "Mischung: links nur A, rechts nur B"
+    },
+    {
+      "id": "morph",
+      "name": "Morph",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 30,
+      "unit": "%",
+      "description": "Langsames Wandern durch die Wellenformen (LFO)"
+    },
+    {
+      "id": "air",
+      "name": "Air",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 15,
+      "unit": "%",
+      "description": "Gefiltertes Rauschen für einen hauchigen, luftigen Anteil"
+    },
+    {
+      "id": "unison",
+      "name": "Unison",
+      "type": "float",
+      "min": 1,
+      "max": 5,
+      "default": 3,
+      "unit": "",
+      "step": 1,
+      "description": "Anzahl verstimmter Stimmen pro Oszillator"
+    },
+    {
+      "id": "detune",
+      "name": "Detune",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 30,
+      "unit": "%",
+      "description": "Verstimmung und Breite der Unison-Stimmen"
+    },
+    {
+      "id": "cutoff",
+      "name": "Cutoff",
+      "type": "float",
+      "min": 80,
+      "max": 18000,
+      "default": 3000,
+      "unit": "Hz",
+      "description": "Grenzfrequenz des Tiefpassfilters",
+      "centre": 1500
+    },
+    {
+      "id": "resonance",
+      "name": "Resonance",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 15,
+      "unit": "%",
+      "description": "Betonung an der Grenzfrequenz"
+    },
+    {
+      "id": "motion",
+      "name": "Motion",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 35,
+      "unit": "%",
+      "description": "Langsame Filterbewegung für lebendige Flächen"
+    },
+    {
+      "id": "attack",
+      "name": "Attack",
+      "type": "float",
+      "min": 1,
+      "max": 10000,
+      "default": 800,
+      "unit": "ms",
+      "description": "Einblendzeit",
+      "centre": 600
+    },
+    {
+      "id": "decay",
+      "name": "Decay",
+      "type": "float",
+      "min": 10,
+      "max": 10000,
+      "default": 1500,
+      "unit": "ms",
+      "description": "Abklingzeit bis zum Sustain",
+      "centre": 1000
+    },
+    {
+      "id": "sustain",
+      "name": "Sustain",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 80,
+      "unit": "%",
+      "description": "Haltepegel"
+    },
+    {
+      "id": "release",
+      "name": "Release",
+      "type": "float",
+      "min": 10,
+      "max": 12000,
+      "default": 2500,
+      "unit": "ms",
+      "description": "Ausklingzeit nach dem Loslassen",
+      "centre": 1500
+    },
+    {
+      "id": "space",
+      "name": "Space",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "default": 40,
+      "unit": "%",
+      "description": "Anteil von Chorus und großem Hall"
+    },
+    {
+      "id": "volume",
+      "name": "Volume",
+      "type": "float",
+      "min": -24,
+      "max": 6,
+      "default": -6,
+      "unit": "dB",
+      "description": "Gesamtlautstärke",
+      "step": 0.1
+    }
+  ],
+  "presets": [
+    {
+      "name": "Warm Pad",
+      "values": {
+        "posa": 5,
+        "posb": 30,
+        "tuneb": 0,
+        "balance": 40,
+        "morph": 20,
+        "air": 10,
+        "unison": 4,
+        "detune": 35,
+        "cutoff": 1800,
+        "resonance": 10,
+        "motion": 30,
+        "attack": 900,
+        "release": 2500,
+        "space": 40
+      }
+    },
+    {
+      "name": "Glass",
+      "values": {
+        "posa": 100,
+        "posb": 90,
+        "tuneb": 12,
+        "balance": 50,
+        "morph": 15,
+        "air": 20,
+        "unison": 2,
+        "detune": 15,
+        "cutoff": 12000,
+        "resonance": 5,
+        "motion": 20,
+        "attack": 300,
+        "decay": 3000,
+        "sustain": 50,
+        "release": 3500,
+        "space": 55
+      }
+    },
+    {
+      "name": "Dark Drone",
+      "values": {
+        "posa": 30,
+        "posb": 0,
+        "tuneb": -12,
+        "balance": 50,
+        "morph": 60,
+        "air": 5,
+        "unison": 5,
+        "detune": 50,
+        "cutoff": 500,
+        "resonance": 35,
+        "motion": 70,
+        "attack": 2500,
+        "release": 5000,
+        "space": 60
+      }
+    },
+    {
+      "name": "Choir",
+      "values": {
+        "posa": 66,
+        "posb": 70,
+        "tuneb": 12,
+        "balance": 30,
+        "morph": 25,
+        "air": 35,
+        "unison": 5,
+        "detune": 25,
+        "cutoff": 5000,
+        "resonance": 10,
+        "motion": 25,
+        "attack": 1200,
+        "release": 3000,
+        "space": 50
+      }
+    },
+    {
+      "name": "Evolving",
+      "values": {
+        "posa": 20,
+        "posb": 80,
+        "tuneb": 7,
+        "balance": 50,
+        "morph": 90,
+        "air": 20,
+        "unison": 3,
+        "detune": 40,
+        "cutoff": 2500,
+        "resonance": 30,
+        "motion": 80,
+        "attack": 2000,
+        "release": 4000,
+        "space": 65
+      }
+    },
+    {
+      "name": "Strings",
+      "values": {
+        "posa": 0,
+        "posb": 3,
+        "tuneb": 12,
+        "balance": 30,
+        "morph": 5,
+        "air": 8,
+        "unison": 5,
+        "detune": 30,
+        "cutoff": 6000,
+        "resonance": 5,
+        "motion": 15,
+        "attack": 400,
+        "decay": 2000,
+        "sustain": 85,
+        "release": 1200,
+        "space": 35
+      }
+    }
+  ]
+}

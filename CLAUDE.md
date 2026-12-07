@@ -44,6 +44,8 @@ JUCE 8 wird per CMake FetchContent geholt (Tag in `CMakeLists.txt`).
      Preset-Leiste und als Programme in der DAW; Nutzer können eigene Presets speichern.
    - `meters`: Pegelanzeigen, Standard `["in","out"]` (Effekte) bzw. `["out"]` (Instrumente);
      `"gr"` ergänzt eine Gain-Reduction-Anzeige (im DSP `setGainReduction(dB)` aufrufen).
+   - `"display": "eq"`: Frequenzgangkurve + Live-Spektrum über den Reglern; im DSP
+     `getResponseDb(hz)` überschreiben (siehe `ClearEQ`).
    - `"sidechain": true` (nur Effekte): optionaler Sidechain-Eingang, im DSP `getSidechain()`
      (nullptr, wenn in der DAW nicht verbunden – dann auf das eigene Signal zurückfallen).
 3. **Parameter** in `parameters` definieren:
@@ -62,7 +64,9 @@ JUCE 8 wird per CMake FetchContent geholt (Tag in `CMakeLists.txt`).
      `juce::SmoothedValue` glätten; Feedback-Pfade begrenzen (z.B. `std::tanh`);
      für Verzerrung `juce::dsp::Oversampling`. Mono und Stereo müssen funktionieren.
    - Bausteine in `shared/dsp/`: `Svf.h` (TPT-Filter, OnePole), `Oscillators.h` (PolyBLEP, Rauschen),
-     `Dynamics.h` (Envelope-Follower, Kompressor-Kennlinie, dB-Helfer), `FdnReverb.h` (Hall, DelayLine).
+     `Dynamics.h` (Envelope-Follower, Kompressor-Kennlinie, dB-Helfer), `FdnReverb.h` (Hall, DelayLine),
+     `Biquad.h` (RBJ-EQ-Bänder, Butterworth-Cuts 12/24/48 dB, `magnitudeDb` für Kurven),
+     `Wavetable.h` (bandbegrenzte, morphende Wavetables Saw/Square/Formant/Glas).
    - Instrumente: `juce::Synthesiser` + eigene Voice (siehe `plugins/NovaSynth`), `buffer` ist bereits leer,
      das Bildschirm-Keyboard ist automatisch dabei. Drum-Instrumente: `"pads": [{"note":36,"name":"Kick"}, ...]`
      in plugin.json ersetzt das Keyboard durch Pads; GM-Drum-Belegung verwenden (siehe `GrooveKit`).
@@ -70,7 +74,9 @@ JUCE 8 wird per CMake FetchContent geholt (Tag in `CMakeLists.txt`).
      `shared/dsp/FdnReverb.h`), `NovaSynth` (Synth), `GrooveKit` (Drums, sample-genaues MIDI),
      `PunchComp` (Kompressor, Sidechain, GR-Meter), `Pump` (Song-Position), `TripleSquash` (Multiband),
      `DustBox` (Lo-Fi, Modulation), `SubBoom` (monophon mit eigenem Notenstapel, Glide),
-     `HyperSaw` (Unison), `StringPluck` (Physical Modeling, exakte Stimmung).
+     `HyperSaw` (Unison), `StringPluck` (Physical Modeling, exakte Stimmung),
+     `ClearEQ` (EQ mit Kurve/Spektrum), `VoxChain` (Kette aus mehreren Stufen, De-Esser, Sends),
+     `GlitchLab` (Ringpuffer, taktgenaue Ereignisse), `PrismFM` (FM, Operator-Matrix), `HaloPad` (Wavetables, Chorus).
 5. **Lokal bauen & testen** (Linux-Container):
    ```bash
    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DAPB_BUILD_TESTER=ON -DAPB_STANDALONE=ON -DAPB_PLUGINS="<Id>"
@@ -80,7 +86,9 @@ JUCE 8 wird per CMake FetchContent geholt (Tag in `CMakeLists.txt`).
    - Der Tester muss `OK` melden (lädt, erzeugt Ton, keine NaN/Inf, Peak < 8, State speichern/laden,
      **jedes Preset** klingt). Er spielt Noten 60/64 und einen GM-Drum-Groove, Effekte bekommen Sinus+Rauschen
      und am Sidechain einen Kick-Puls (120 BPM). Mit `APB_RENDER_DIR=<ordner>` schreibt er WAVs zum Nachmessen,
-     `APB_NO_DRUMS=1` lässt den Drum-Groove weg (z.B. für Tonhöhenmessungen).
+     bei Effekten auch das Eingangssignal als `<Name>-in.wav` (Frequenzgang = Aus/Ein).
+     `APB_NO_DRUMS=1` lässt den Drum-Groove weg (z.B. für Tonhöhenmessungen),
+     `APB_PARAMS="Name=Wert;Name2=Wert"` setzt Parameter vor dem Test (Name/Wert wie in der DAW angezeigt).
    - Oberfläche prüfen: `xvfb-run -a -s "-screen 0 1400x1000x24" python3 scripts/screenshots.py --build-dir build`
      und das PNG in `screenshots/<Id>.png` ansehen (Layout, abgeschnittene Texte?).
    - Abhängigkeiten, falls frisch: `apt-get install -y libasound2-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev libfontconfig1-dev xvfb imagemagick`.
